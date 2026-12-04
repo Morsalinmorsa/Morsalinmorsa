@@ -1,0 +1,9 @@
+# Required
+PySide6>=6.5
+numpy>=1.24
+Pillow>=10.0
+soundfile>=0.12
+edge-tts>=7.0
+imageio-ffmpeg>=0.4.9
+# Optional but installed by default: offline English voice (model downloaded separately, ~340 MB)
+kokoro-onnx>=0.4

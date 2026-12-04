@@ -1,0 +1,1 @@
+{"name": "Grandpa Bear", "species": "bear", "body": "#9A6A45", "belly": "#E8CFA8", "accent": "#5A3A28", "eye_size": 0.95, "height": 1.2, "chubby": 1.25, "outline": 1.0, "accessory": "glasses", "accessory_color": "#2B2B2B", "voices": {"edge_en": "en-US-GuyNeural", "edge_bn": "bn-BD-PradeepNeural", "kokoro": "am_michael"}, "pitch": "-8Hz", "rate": "-8%"}
