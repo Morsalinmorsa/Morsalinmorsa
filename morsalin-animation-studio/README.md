@@ -142,7 +142,7 @@ tests/                       automated tests:  python -m pytest -q tests
 
 Tested in the build environment (Linux, Blender 4.0.2, Python 3.13, no GPU):
 
-- 60 automated tests:
+- 61 automated tests:
   - story parsing and the idea writer (English and Bangla);
   - every character species and accessory;
   - every environment;

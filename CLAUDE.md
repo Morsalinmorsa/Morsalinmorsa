@@ -27,3 +27,5 @@ This repo holds Morsalin's video edits and editing guides.
 - `talk-edit/`: vertical speech edit (`edit.py`)
 - `style3d-video/`: Shudhu Tomake in the reference style (v3 = hand-edited feel, part 2 = real behind-the-scenes)
 - `turbodl/`: Android download manager app
+- `morsalin-animation-studio/`: story-to-cartoon-short app (Blender + FFmpeg + PySide6). Run `python -m studio.cli demo` or the GUI (`python -m studio`); demo MP4 in `demo/`
+- `fox-golden-apple/`: kids story video "The Little Fox and the Golden Apple"
