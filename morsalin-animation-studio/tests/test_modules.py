@@ -14,17 +14,17 @@ from studio.modules import story, storyboard, characters, environments, animatio
 from studio.tools import find_ffmpeg, find_blender
 
 DEMO = (ROOT / "examples" / "demo_story.txt").read_text(encoding="utf-8")
-HERO, FRIEND, ENV = get_asset("character", "kiko"), get_asset("character", "grandpa_bear"), get_asset("environment", "sunny_village")
+HERO, FRIEND, ENV = get_asset("character", "tara"), get_asset("character", "dadu"), get_asset("environment", "sunny_village")
 
 
 def test_parse_and_scenes():
     lines = story.parse_script(DEMO)
     assert len(lines) == 8
-    assert lines[4]["speaker"] == "Kiko" and lines[4]["text"].startswith("Don't worry")
+    assert lines[4]["speaker"] == "Tara" and lines[4]["text"].startswith("Don't worry")
     sc = story.build_scenes(lines, HERO, FRIEND)
     assert [s["action"] for s in sc] == ["walk", "run", "drop", "notice", "talk", "help", "talk", "celebrate"]
     assert sc[4]["role"] == "hero" and sc[6]["role"] == "friend"
-    assert sc[0]["camera"] == "establish" and all(s["prop"] == "apple" for s in sc)
+    assert sc[0]["camera"] == "establish" and all(s["prop"] == "mango" for s in sc)
 
 
 @pytest.mark.parametrize("lang", ["en", "bn"])
@@ -174,7 +174,7 @@ def test_project_roundtrip(tmp_path):
     p["scenes"] = story.build_scenes(story.parse_script(DEMO), HERO, FRIEND)
     p.save()
     q = Project.load(tmp_path / "rt")
-    assert q["title"] == "Round Trip" and len(q["scenes"]) == 8 and q["assets"]["hero"]["name"] == "Kiko"
+    assert q["title"] == "Round Trip" and len(q["scenes"]) == 8 and q["assets"]["hero"]["name"] == "Tara"
 
 
 def test_asset_library_roundtrip():

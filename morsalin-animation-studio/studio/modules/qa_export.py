@@ -29,13 +29,19 @@ def ss(x):
 
 
 class Compositor:
-    def __init__(self, plan, W, H, fps, language="en", title="", credit="Edit by Morsalin", credits_extra=(), subtitles=None):
+    def __init__(self, plan, W, H, fps, language="en", title="", credit="", credits_extra=(), subtitles=None, channel="", logo=None):
         self.plan, self.W, self.H, self.fps = plan, W, H, fps
         self.scenes = plan["scenes"]
         self.total = plan["total"]
         self.subs = subtitles or []
         self.sr = SubtitleRenderer(W, H, language)
         self.title, self.credit, self.extra = title, credit, list(credits_extra)
+        self.channel = channel
+        self.logo = None
+        if logo:
+            lg = Image.open(logo).convert("RGBA")
+            sz = int(W * 0.3)
+            self.logo = lg.resize((sz, sz), Image.LANCZOS)
         self.lang = language
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         self.vig = (1 - 0.32 * (((xx - W / 2) / (W * 0.72)) ** 2 + ((yy - H / 2) / (H * 0.72)) ** 2)).clip(0.45, 1)[..., None]
@@ -147,21 +153,37 @@ class Compositor:
                     lay.alpha_composite(tl, (int(W / 2 - tl.width / 2), int(y - tl.height / 2)))
                 lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
                 pil.alpha_composite(lay)
-        # credits card
+        # end card: logo, "The End", channel name and a subscribe line (no editor credit unless one is set)
         c0 = self.total - 2.8
         if t >= c0:
             a = ss((t - c0) / 0.5)
+            pop = 0.85 + 0.15 * ss((t - c0) / 0.35)
             lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             d = ImageDraw.Draw(lay)
-            d.rounded_rectangle((W * 0.08, H * 0.12, W * 0.92, H * 0.12 + W * 0.42 + 46 * len(self.extra) * W / 1080), int(W * 0.05),
-                                fill=(10, 10, 20, int(150 * a)))
+            top = H * 0.1
+            lines = [x for x in (self.channel, self.credit) if x] + self.extra
+            box_h = W * (0.36 if self.logo else 0.06) + W * 0.14 + len(lines) * W * 0.085 + (W * 0.08 if self.channel else 0)
+            d.rounded_rectangle((W * 0.1, top, W * 0.9, top + box_h), int(W * 0.05), fill=(10, 10, 20, int(150 * a)))
+            y = top + W * 0.04
+            if self.logo:
+                lg = self.logo.resize((int(self.logo.width * pop), int(self.logo.height * pop)), Image.LANCZOS)
+                lg.putalpha(lg.getchannel("A").point(lambda v: int(v * a)))
+                lay.alpha_composite(lg, (int(W / 2 - lg.width / 2), int(y + (self.logo.height - lg.height) / 2)))
+                y += self.logo.height + W * 0.02
             fb = _font("Outfit-Bold.ttf", int(W * 0.075))
-            fs = _font("Outfit-Bold.ttf", int(W * 0.036))
-            d.text((W / 2, H * 0.12 + W * 0.1), "The End", font=fb, fill=(255, 214, 0, int(255 * a)), stroke_width=int(W * 0.008), stroke_fill=(0, 0, 0, int(255 * a)), anchor="mm")
-            d.text((W / 2, H * 0.12 + W * 0.23), self.credit, font=_font("Outfit-Bold.ttf", int(W * 0.058)), fill=(255, 255, 255, int(255 * a)),
-                   stroke_width=int(W * 0.006), stroke_fill=(0, 0, 0, int(255 * a)), anchor="mm")
-            for i, line in enumerate(self.extra):
-                d.text((W / 2, H * 0.12 + W * 0.32 + i * 46 * W / 1080), line, font=fs, fill=(230, 230, 240, int(235 * a)), anchor="mm")
+            d.text((W / 2, y + W * 0.05), "The End", font=fb, fill=(255, 214, 0, int(255 * a)), stroke_width=int(W * 0.008),
+                   stroke_fill=(0, 0, 0, int(255 * a)), anchor="mm")
+            y += W * 0.13
+            for line in lines:
+                d.text((W / 2, y + W * 0.035), line, font=_font("Outfit-Bold.ttf", int(W * 0.058)), fill=(255, 255, 255, int(255 * a)),
+                       stroke_width=int(W * 0.006), stroke_fill=(0, 0, 0, int(255 * a)), anchor="mm")
+                y += W * 0.085
+            if self.channel:
+                sub = "নতুন গল্পের জন্য সাবস্ক্রাইব করুন!" if self.lang == "bn" else "Subscribe for a new story!"
+                fnt = _font("HindSiliguri-Bold.ttf" if self.lang == "bn" else "Outfit-Bold.ttf", int(W * 0.042))
+                tw = d.textlength(sub, font=fnt)
+                d.rounded_rectangle((W / 2 - tw / 2 - W * 0.03, y, W / 2 + tw / 2 + W * 0.03, y + W * 0.07), int(W * 0.035), fill=(230, 30, 40, int(240 * a)))
+                d.text((W / 2, y + W * 0.035), sub, font=fnt, fill=(255, 255, 255, int(255 * a)), anchor="mm")
             pil.alpha_composite(lay)
 
     def frame(self, k):

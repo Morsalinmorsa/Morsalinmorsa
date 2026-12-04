@@ -2,7 +2,7 @@
 import json, threading, time
 from pathlib import Path
 import numpy as np
-from . import ROOT
+from . import ASSETS, ROOT
 from .project import Project, QUALITY
 from .tools import find_blender, find_ffmpeg, stable_hash
 from .assets import slug
@@ -231,12 +231,10 @@ class Pipeline:
         name = f"{slug(p['title'])}_{plan['W']}x{plan['H']}" + ("_preview" if plan["quality"] == "preview" else "")
         mp4 = p.output / f"{name}.mp4"
         engines = sorted({json.loads(Path(w.replace('.wav', '.json')).read_text(encoding='utf-8'))['engine'] for _, w in plan["narration"]})
-        extra = ["Original characters, story and world",
-                 "Voices: " + ", ".join({"edge": "Microsoft Edge TTS", "kokoro": "Kokoro TTS"}.get(e, e) for e in engines),
-                 "Music: " + (Path(p["music_file"]).stem if p.get("music_file") else "original, generated"),
-                 "Made with Morsalin Animation Studio"]
-        comp = qa_export.Compositor(plan, plan["W"], plan["H"], plan["fps"], p["language"], p["title"], p["credit"], extra,
-                                    plan["subtitles"] if p["subtitles"] else None)
+        logo = ASSETS / "branding" / "logo.png"
+        comp = qa_export.Compositor(plan, plan["W"], plan["H"], plan["fps"], p["language"], p["title"], p.get("credit", ""), [],
+                                    plan["subtitles"] if p["subtitles"] else None,
+                                    channel=p.get("channel", ""), logo=logo if logo.exists() else None)
         qa_export.export(comp, wav, mp4, ff, progress=lambda k, n: self.progress("export", k / n, f"Encoding {k}/{n}"), cancel=self.cancel)
         subtitles.write_srt(plan["subtitles"], mp4.with_suffix(".srt"))
         rep = qa_export.run_qa(plan, mp4, ff, plan["W"], plan["H"], plan["fps"], stats, plan["subtitles"], p["language"])

@@ -9,7 +9,8 @@ YouTube Shorts, TikTok and Facebook Reels.
 All characters, environments, stories and music are original. Everything runs with free, open-source tools
 (Blender, FFmpeg, Python), and no paid AI service is needed.
 
-Demo video (30 s): `demo/Kiko_and_the_Rolling_Apples_1080x1920.mp4`
+Demo video (33 s), episode 1 of the Golpo Gram channel: `demo/Tara_and_the_Rolling_Mangoes_1080x1920.mp4`.
+The earlier animal version is in `demo/Kiko_and_the_Rolling_Apples_1080x1920.mp4`.
 
 ---
 
@@ -34,12 +35,12 @@ On Linux or macOS, use `./install.sh` and `./launch.sh`.
 **Tab 1: Story & Scenes**
 
 1. Type a title and your story. One line is one scene. Dialogue is written as
-   `Kiko: "I will help you!"`. Use **Load demo story** to see an example.
+   `Tara: "I will help you!"`. Use **Load demo story** to see an example.
    - *Story mode: Write a story from my idea*: type just an idea, for example
-     `a bunny shares flowers with a puppy`, and the studio writes a full moral story for the chosen length.
+     `Arif shares his books with Tara`, and the studio writes a full moral story for the chosen length.
 2. Choose the **language** (English or Bangla), **video length** (15 to 90 s), **voice engine**,
-   **narrator voice**, **music** (original generated music in 4 moods, or your own file) and the subtitle and
-   credit settings.
+   **narrator voice**, **music** (original generated music in 4 moods, or your own file) and the subtitle settings, the **channel name** shown on the end card, and an optional credit line
+   (empty by default).
 3. Press **Generate scenes**. The table shows each scene's line, speaker, action, camera and effects, and
    every cell can be edited:
    - Actions: walk, run, drop, notice, talk, help, jump, celebrate, together, idle.
@@ -51,8 +52,10 @@ On Linux or macOS, use `./install.sh` and `./launch.sh`.
 **Tab 2: Characters & World**
 
 - Pick the **hero**, **friend** and **environment** from the library.
-- **New character** and **Edit** open the character creator: species (cat, bunny, bear, pup, fox), colours,
-  eye size, height, chubbiness, outline thickness, accessory, and voices per language and engine.
+- **New character** and **Edit** open the character creator. Choose a species: **human** (cartoon people) or an
+  animal (cat, bunny, bear, pup, fox). Then set colours, eye size, height, chubbiness, outline thickness, accessory,
+  and voices per language and engine. For a human, *body* is the shirt colour, *belly* is the skin colour and
+  *accent* is the hair colour; you also choose the hair style and trouser colour.
   **Preview in Blender** renders the character.
 - **New environment** and **Edit** open the environment builder: village or forest; morning, noon or sunset;
   layout seed; number of houses, trees and flowers; path type; grass colour; haze; leaves; dust.
@@ -75,12 +78,12 @@ On Linux or macOS, use `./install.sh` and `./launch.sh`.
 ```bat
 .venv\Scripts\activate
 python -m studio.cli demo                                   :: the 30 s demo story (final 1080p)
-python -m studio.cli new "Pip's Picnic" mystory.txt --duration 45 --hero pip_bunny --friend rafi_pup
-python -m studio.cli idea "Honest Rafi" "a puppy finds a lost ball and returns it, teach honesty" --duration 30
+python -m studio.cli new "Arif's Picnic" mystory.txt --duration 45 --hero arif --friend nanu
+python -m studio.cli idea "Honest Arif" "Arif finds a lost ball and returns it, teach honesty" --duration 30
 python -m studio.cli idea "সত্যি বন্ধু" "বিড়ালছানা ভালুককে সাহায্য করে" --language bn --duration 30
-python -m studio.cli render projects\pips_picnic                       :: final 1080p
-python -m studio.cli render projects\pips_picnic --quality draft       :: quick animatic first
-python -m studio.cli storyboard projects\pips_picnic --stills
+python -m studio.cli render projects\arifs_picnic                       :: final 1080p
+python -m studio.cli render projects\arifs_picnic --quality draft       :: quick animatic first
+python -m studio.cli storyboard projects\arifs_picnic --stills
 ```
 
 `make_demo.bat` renders the demo without opening the window.
@@ -119,7 +122,8 @@ command line.
 ## 6. Folder layout
 
 ```
-assets/characters/*.json     reusable characters (Kiko, Grandpa Bear, Pip, Rafi + yours)
+assets/characters/*.json     reusable characters (Tara, Arif, Dadu, Nanu; Kiko, Grandpa Bear, Pip, Rafi + yours)
+assets/branding/logo.png     channel logo shown on the end card
 assets/environments/*.json   reusable worlds (Sunny Village, Sunset Village, Forest Meadow + yours)
 assets/music/                put your own music files here (or use the app's "Add my music file")
 assets/fonts/                Outfit + Hind Siliguri (Bangla), SIL Open Font License
@@ -142,7 +146,7 @@ tests/                       automated tests:  python -m pytest -q tests
 
 Tested in the build environment (Linux, Blender 4.0.2, Python 3.13, no GPU):
 
-- 61 automated tests:
+- 66 automated tests:
   - story parsing and the idea writer (English and Bangla);
   - every character species and accessory;
   - every environment;
@@ -163,14 +167,19 @@ Not testable in that environment, so please report problems:
 - Windows `.bat` scripts.
 - Blender 4.2 to 4.4. The code checks the version and handles API differences, but only 4.0.2 was run.
 
-Credit line on every video: **Edit by Morsalin**.
+End card on every video: logo, *The End*, channel name and a *Subscribe* button. There is no editor credit.
+
+## 9. YouTube channel art
+
+`python -m studio.branding` renders the channel logo, banner, watermark and an episode thumbnail from the real
+characters, and writes them to `../golpo-gram-channel/`. Use `--name` and `--bn` to change the channel name.
 
 ---
 
 ### বাংলায় সংক্ষেপে
 
 ১. Python 3.12 আর Blender 4.2 ইনস্টল করুন। তারপর `install.bat`, তারপর `launch.bat`।
-২. ট্যাব ১-এ গল্প লিখুন (প্রতি লাইন একটা দৃশ্য, সংলাপ `Kiko: "..."`), ভাষা ও ভয়েস বেছে **Generate scenes** চাপুন।
+২. ট্যাব ১-এ গল্প লিখুন (প্রতি লাইন একটা দৃশ্য, সংলাপ `Tara: "..."`), ভাষা ও ভয়েস বেছে **Generate scenes** চাপুন।
 ৩. ট্যাব ২-এ চরিত্র ও পরিবেশ বেছে নিন বা নতুন বানান।
 ৪. ট্যাব ৩-এ আগে **Draft** দিয়ে দেখে নিন, তারপর **Final 1080p** রেন্ডার করুন। থামলে **Resume** চাপুন।
 ৫. ভিডিও তৈরি হয় `projects/<নাম>/output/` ফোল্ডারে, সাথে সাবটাইটেলের `.srt` ফাইল।

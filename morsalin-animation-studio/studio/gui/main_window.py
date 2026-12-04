@@ -99,18 +99,20 @@ class MainWindow(QMainWindow):
         self.music_vol.setRange(0, 100)
         self.subs = QCheckBox("Animated subtitles (white + yellow, black outline)")
         self.credit = QLineEdit()
+        self.channel = QLineEdit()
+        self.channel.setPlaceholderText("Shown on the end card, e.g. Golpo Gram")
         for label, wd in (("Title", self.title), ("Story mode", self.mode), ("Language", self.lang), ("Video length", self.duration),
                           ("Voice engine", self.engine_v), ("Narrator voice", self.narrator), ("Background music", mrow),
-                          ("Music volume", self.music_vol), ("", self.subs), ("Credit line", self.credit)):
+                          ("Music volume", self.music_vol), ("", self.subs), ("Channel name", self.channel), ("Credit line (optional)", self.credit)):
             if isinstance(wd, QHBoxLayout):
                 form.addRow(label, wd)
             else:
                 form.addRow(label, wd)
         top.addLayout(form, 1)
         right = QVBoxLayout()
-        right.addWidget(QLabel("Your story. One line = one scene. Dialogue:  Kiko: \"Hello!\"   (Idea mode: just describe the idea.)"))
+        right.addWidget(QLabel("Your story. One line = one scene. Dialogue:  Tara: \"Hello!\"   (Idea mode: just describe the idea.)"))
         self.story = QPlainTextEdit()
-        self.story.setPlaceholderText("In a sunny village lived a cheerful kitten named Kiko.\nKiko: \"I will help you!\"")
+        self.story.setPlaceholderText("In a sunny village lived a cheerful girl named Tara.\nTara: \"I will help you!\"")
         right.addWidget(self.story, 1)
         b = QHBoxLayout()
         gen = QPushButton("Generate scenes")
@@ -599,6 +601,7 @@ class MainWindow(QMainWindow):
         self.music_vol.setValue(int(p["music_volume"] * 100))
         self.subs.setChecked(p["subtitles"])
         self.credit.setText(p["credit"])
+        self.channel.setText(p.get("channel", ""))
         self.story.setPlainText(p["story_text"])
         self.quality.setCurrentIndex(max(0, self.quality.findData(p["quality"])))
         self.engine.setCurrentIndex(max(0, self.engine.findData(p["engine"])))
@@ -622,7 +625,8 @@ class MainWindow(QMainWindow):
         p["music_mood"], p["music_file"] = (val, "") if kind == "mood" else ("happy", val)
         p["music_volume"] = self.music_vol.value() / 100
         p["subtitles"] = self.subs.isChecked()
-        p["credit"] = self.credit.text().strip() or "Edit by Morsalin"
+        p["credit"] = self.credit.text().strip()
+        p["channel"] = self.channel.text().strip()
         p["story_text"] = self.story.toPlainText()
         p["hero"], p["friend"], p["environment"] = self.hero.currentData(), self.friend.currentData(), self.env.currentData()
         p["quality"] = self.quality.currentData()

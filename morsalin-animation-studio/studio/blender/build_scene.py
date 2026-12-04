@@ -739,9 +739,14 @@ def build_prop(kind, i, tint):
         add_outline(ob, 0.01)
         return ob
     col = {"apple": (0.85, 0.06, 0.05), "orange": (1.0, 0.45, 0.02), "ball": [(0.2, 0.5, 1.0), (1.0, 0.85, 0.1), (1.0, 0.3, 0.4)][i % 3]}.get(kind, (0.85, 0.06, 0.05))
-    ob = mesh_obj(f"Item{i}", bm_shape("sphere", (0.085, 0.085, 0.08), 14), [toon(col, tint=tint)])
-    add_outline(ob, 0.011)
-    if kind in ("apple", "orange"):
+    if kind == "mango":    # yellow-orange, slightly long and leaning, with a green blush
+        ob = mesh_obj(f"Item{i}", bm_shape("sphere", (0.07, 0.068, 0.098), 14), [toon((1.0, 0.6, 0.04), tint=tint)], rot=(0, 18, 0))
+        add_outline(ob, 0.011)
+        mesh_obj("Blush", bm_shape("sphere", (0.05, 0.03, 0.06), 10), [toon((0.45, 0.7, 0.1), tint=tint)], parent=ob, loc=(-0.03, -0.045, 0.02))
+    else:
+        ob = mesh_obj(f"Item{i}", bm_shape("sphere", (0.085, 0.085, 0.08), 14), [toon(col, tint=tint)])
+        add_outline(ob, 0.011)
+    if kind in ("apple", "orange", "mango"):
         mesh_obj("Stalk", bm_shape("cyl", (0.008, 0.008, 0.025), 6), [toon((0.25, 0.15, 0.05))], parent=ob, loc=(0, 0, 0.09))
         lf = mesh_obj("Leaf", bm_shape("sphere", (0.035, 0.012, 0.018), 8), [toon((0.2, 0.6, 0.15))], parent=ob, loc=(0.03, 0, 0.1), rot=(0, -30, 0))
         add_outline(lf, 0.006)
@@ -872,6 +877,51 @@ if SPEC.get("mode") == "character":   # character creator preview: one character
     hgt = SPEC["characters"]["hero"]["scale"]
     cam.location = (0, -4.2 * hgt, 0.85 * hgt)
     cam.rotation_euler = (R(88), 0, 0)
+    sc.frame_end = 1
+elif SPEC.get("mode") == "group":     # channel art: posed characters, optional village, transparent background
+    if SPEC.get("village", True):
+        build_env(L)
+    if SPEC.get("transparent"):
+        sc.render.film_transparent = True
+        sc.render.image_settings.color_mode = "RGBA"
+        sc.render.use_compositing = False
+    for i, cs in enumerate(SPEC["cast"]):
+        piv, parts = build_character(f"G{i}", cs["rc"], tint)
+        piv["root"].location = (cs.get("x", 0), cs.get("y", 0), cs.get("z", 0))
+        piv["root"].rotation_euler = (0, 0, R(cs.get("yaw", 0)))
+        piv["head"].rotation_euler = (R(cs.get("head_rx", 0)), R(cs.get("head_ry", 0)), R(cs.get("head_rz", 0)))
+        for side, sgn in (("L", 1), ("R", -1)):
+            pose = cs.get("arm_" + side)
+            if pose == "wave":
+                piv[f"shoulder_{side}"].rotation_euler = (R(-10), R(sgn * 145), 0)
+            elif pose == "up":
+                piv[f"shoulder_{side}"].rotation_euler = (R(-20), R(sgn * 165), 0)
+            elif pose == "front":
+                piv[f"shoulder_{side}"].rotation_euler = (R(-75), R(sgn * 15), 0)
+        smile = cs.get("smile", 1.0)
+        ml = parts["mouthline"].data
+        for k, pt in enumerate(ml.splines[0].points):
+            xn = (-0.075 + 0.025 * k) / 0.075
+            pt.co = ((-0.075 + 0.025 * k) * (1 - 0.35 * min(1, cs.get("open", 0.5) * 1.5)), 0, (-0.03 * smile) * (1 - xn * xn) + 0.012 * smile * xn * xn, 1)
+        parts["mouthopen"].scale = (0.55 + 0.45 * min(1, cs.get("open", 0.5) * 2), 1, max(0.001, cs.get("open", 0.5)))
+        for side in ("L", "R"):
+            piv[f"pupil_{side}"].location.x += cs.get("look_x", 0)
+        if cs.get("hold"):
+            ob = build_prop(cs["hold"], i, tint)
+            ob.location = (cs.get("x", 0) + cs.get("hold_dx", 0.0), cs.get("y", 0) - 0.42 * cs["rc"]["scale"], cs.get("hold_z", 0.5))
+    cd = bpy.data.cameras.new("Cam")
+    cd.sensor_fit = "AUTO"
+    cd.lens = SPEC["cam"].get("lens", 50)
+    cam = bpy.data.objects.new("Cam", cd)
+    COLL.objects.link(cam)
+    sc.camera = cam
+    cam.location = SPEC["cam"]["loc"]
+    d = Vector(SPEC["cam"]["target"]) - Vector(SPEC["cam"]["loc"])
+    cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    if SPEC["cam"].get("dof"):
+        cd.dof.use_dof = True
+        cd.dof.focus_distance = d.length
+        cd.dof.aperture_fstop = SPEC["cam"]["dof"]
     sc.frame_end = 1
 else:
     build_env(L)

@@ -25,7 +25,7 @@ KW = {
     "surprised": ["suddenly", "wow", "oh!", "surpris", "everywhere", "হঠাৎ", "অবাক"],
 }
 PROPS = {
-    "apple": ["apple", "আপেল"], "orange": ["orange", "mango", "কমলা", "আম"], "flower": ["flower", "ফুল"],
+    "apple": ["apple", "আপেল"], "mango": ["mango", "আম"], "orange": ["orange", "কমলা"], "flower": ["flower", "ফুল"],
     "ball": ["ball", "বল"], "book": ["book", "বই"], "box": ["box", "parcel", "gift", "বাক্স", "উপহার"],
 }
 ACTIONS = ["walk", "run", "drop", "notice", "talk", "help", "jump", "celebrate", "together", "idle"]
@@ -174,10 +174,11 @@ LESSONS = {
         "patient": ["ধৈর্য ধরলে কঠিন কাজও সহজ হয়"],
     },
 }
-SPECIES = {"en": {"cat": "kitten", "bunny": "bunny", "bear": "bear cub", "pup": "puppy", "fox": "fox"},
-           "bn": {"cat": "বিড়ালছানা", "bunny": "খরগোশ", "bear": "ভালুকছানা", "pup": "কুকুরছানা", "fox": "শিয়ালছানা"}}
-ITEMS = {"en": {"apple": "apples", "orange": "oranges", "flower": "flowers", "ball": "balls", "book": "books", "box": "boxes"},
-         "bn": {"apple": "আপেল", "orange": "কমলা", "flower": "ফুল", "ball": "বল", "book": "বই", "box": "বাক্স"}}
+NOUN_BN = {"girl": "মেয়ে", "boy": "ছেলে", "grandpa": "দাদু", "grandma": "নানু", "child": "শিশু", "woman": "মহিলা", "man": "লোক"}
+SPECIES = {"en": {"human": "child", "cat": "kitten", "bunny": "bunny", "bear": "bear cub", "pup": "puppy", "fox": "fox"},
+           "bn": {"human": "শিশু", "cat": "বিড়ালছানা", "bunny": "খরগোশ", "bear": "ভালুকছানা", "pup": "কুকুরছানা", "fox": "শিয়ালছানা"}}
+ITEMS = {"en": {"apple": "apples", "mango": "mangoes", "orange": "oranges", "flower": "flowers", "ball": "balls", "book": "books", "box": "boxes"},
+         "bn": {"apple": "আপেল", "mango": "আম", "orange": "কমলা", "flower": "ফুল", "ball": "বল", "book": "বই", "box": "বাক্স"}}
 
 
 def lesson_kind(idea):
@@ -192,11 +193,13 @@ def write_story(idea, hero, friend, env, duration=30, language="en", seed=7):
     """Rule-based moral story writer. Returns script text (narration lines + Name: "dialogue" lines)."""
     rng = random.Random(f"{seed}-{idea}")
     lang = "bn" if language == "bn" else "en"
-    item = detect_prop(idea) or rng.choice(["apple", "orange", "flower", "ball"])
+    item = detect_prop(idea) or rng.choice(["apple", "mango", "orange", "flower", "ball"])
     items = ITEMS[lang][item]
     lesson = rng.choice(LESSONS[lang][lesson_kind(idea)])
     H, Fr = hero["name"], friend["name"]
     sp = SPECIES[lang].get(hero.get("species"), SPECIES[lang]["cat"])
+    if hero.get("species") == "human" and hero.get("noun"):
+        sp = hero["noun"] if lang == "en" else NOUN_BN.get(hero["noun"], sp)
     place = env.get("name", "village")
     if lang == "en":
         adj = rng.choice(["cheerful", "curious", "little", "brave"])

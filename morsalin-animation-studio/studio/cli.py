@@ -42,8 +42,8 @@ def main(argv=None):
         n.add_argument("text")
         n.add_argument("--duration", type=int, default=30)
         n.add_argument("--language", default="en", choices=["en", "bn"])
-        n.add_argument("--hero", default="kiko")
-        n.add_argument("--friend", default="grandpa_bear")
+        n.add_argument("--hero", default="tara")
+        n.add_argument("--friend", default="dadu")
         n.add_argument("--environment", default="sunny_village")
         n.add_argument("--voice-engine", default="auto", choices=["auto", "edge", "kokoro"])
         n.add_argument("--narrator", default="")
@@ -62,7 +62,7 @@ def main(argv=None):
         from .doctor import main as dm
         return dm()
     if a.cmd == "demo":
-        p = Project({"title": "Kiko and the Rolling Apples", "story_text": (ROOT / "examples" / "demo_story.txt").read_text(encoding="utf-8"),
+        p = Project({"title": "Tara and the Rolling Mangoes", "story_text": (ROOT / "examples" / "demo_story.txt").read_text(encoding="utf-8"),
                      "duration": 30, "voice_engine": "auto", "narrator_voice": "en-US-AnaNeural", "parallel_jobs": a.jobs,
                      "render_scale": a.render_scale}, ROOT / "projects" / "demo")
         p.save()

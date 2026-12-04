@@ -13,7 +13,11 @@ This repo holds Morsalin's video edits and editing guides.
   scene, light leaks / dust / grain / gate weave, and mixed transitions (hard cuts on the beat, whip pans,
   glitch, zoom-through, fade). No fake software screens: a behind-the-scenes must show real material (the real
   code, real layers, real build log). See `style3d-video/make_v3.py` and `bts_v3.py`.
-- Credit line: **"Edit by Morsalin"**. Credit the song's artist too; never claim the song itself.
+- **No editor credit**: never add "Edit by Morsalin" (or any "edit by") to videos any more. Still credit a song's
+  artist where a song is used; never claim the song itself.
+- Morsalin's YouTube channel is **Golpo Gram (গল্প গ্রাম)**: kids' moral-story cartoons with **human** cartoon
+  characters (Tara, Arif, Dadu, Nanu), not animals. Videos end with the channel logo + subscribe card.
+  Channel kit: `golpo-gram-channel/`.
 - Usual output: TikTok-ready MP4. The reference style is **1:1 square**, other edits are 9:16 (1080×1920).
 - Captions/lyrics in Bangla (Hind Siliguri font renders correctly) or English. Use the exact words Morsalin
   provides; Claude cannot transcribe audio here, so ask for the words.
@@ -27,5 +31,5 @@ This repo holds Morsalin's video edits and editing guides.
 - `talk-edit/`: vertical speech edit (`edit.py`)
 - `style3d-video/`: Shudhu Tomake in the reference style (v3 = hand-edited feel, part 2 = real behind-the-scenes)
 - `turbodl/`: Android download manager app
-- `morsalin-animation-studio/`: story-to-cartoon-short app (Blender + FFmpeg + PySide6). Run `python -m studio.cli demo` or the GUI (`python -m studio`); demo MP4 in `demo/`
+- `morsalin-animation-studio/`: story-to-cartoon-short app (Blender + FFmpeg + PySide6). Run `python -m studio.cli demo` or the GUI (`python -m studio`); demo MP4 in `demo/`; channel art via `python -m studio.branding`
 - `fox-golden-apple/`: kids story video "The Little Fox and the Golden Apple"

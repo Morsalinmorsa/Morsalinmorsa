@@ -24,8 +24,8 @@ DEFAULTS = {
     "music_mood": "happy",         # happy | gentle | adventure | emotional | none
     "music_file": "",              # optional own music from the asset library
     "music_volume": 0.30,
-    "hero": "kiko",
-    "friend": "grandpa_bear",
+    "hero": "tara",
+    "friend": "dadu",
     "environment": "sunny_village",
     "quality": "final",
     "render_scale": 1.0,           # <1 renders smaller frames and upscales (slow PCs)
@@ -36,7 +36,8 @@ DEFAULTS = {
     "dof": True,
     "subtitles": True,
     "whisper_align": False,        # use Whisper for word timings when the voice engine gives none (downloads a model once)
-    "credit": "Edit by Morsalin",
+    "credit": "",
+    "channel": "Golpo Gram",
     "seed": 7,
     "scenes": [],
     "assets": {},                  # snapshot of the character/environment JSON used (keeps old projects reproducible)
