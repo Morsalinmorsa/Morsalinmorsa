@@ -1,1 +1,0 @@
-- A story I wrote was too fast to speak (5.0 words/s): I now fit stories to 1.0x the duration (was 1.05x). <!-- rule:rate -->

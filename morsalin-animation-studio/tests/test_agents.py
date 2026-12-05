@@ -276,3 +276,13 @@ def test_resume_reloads_assets_for_later_stages(monkeypatch):
         assert st["cgi@draft"]["done"] and st["vfx@draft"]["done"]
     finally:
         env.close()
+
+
+def test_bangla_word_count_and_file_names():
+    from studio.modules import story
+    from studio.assets import slug
+    assert story.word_count("হঠাৎ নানু হোঁচট খেলেন,") == 4             # vowel signs do not split words
+    assert story.word_count("Don't worry, Dadu!") == 4                   # English unchanged
+    a, b = slug("তারা আর নানু: ধৈর্যের গল্প"), slug("আরিফ আর দাদু: সততার গল্প")
+    assert a.startswith("tara_ar_nanu") and b.startswith("ariph_ar_dadu") and a != b   # Bangla projects get their own folders
+    assert slug("Tara and Dadu: A Story of Kindness") == "tara_and_dadu_a_story_of_kindness"

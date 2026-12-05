@@ -44,7 +44,8 @@ def has(text, key):
 
 
 def word_count(text):
-    return len(re.findall(r"\w+", text))
+    # Bangla vowel signs (া ি ে ...) are not \w in Python, so the whole Bangla block counts as word letters
+    return len(re.findall(r"[\w\u0980-\u09FF]+", text))
 
 
 DIALOGUE = re.compile(r"^\s*([^\s:\"“][^:\"“]{0,30}?)\s*[:：]\s*[\"“']?(.+?)[\"”']?\s*$")
