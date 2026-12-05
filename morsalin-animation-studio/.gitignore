@@ -9,3 +9,4 @@ doctor_report.json
 .pytest_cache/
 projects/
 agent_data/reports/*.json
+agent_data/backups/

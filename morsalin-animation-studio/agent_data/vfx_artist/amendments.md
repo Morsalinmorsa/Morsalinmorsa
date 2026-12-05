@@ -1,1 +1,1 @@
-- Highlights clipped (7.0% white): bloom lowered to 0.08. <!-- rule:clip -->
+- Highlights clipped (4.7% white): bloom lowered to 0.04. <!-- rule:clip -->
