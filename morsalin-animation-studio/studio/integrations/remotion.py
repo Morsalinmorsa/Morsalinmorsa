@@ -36,7 +36,7 @@ def render(composition, props, out_dir, timeout=900):
     """Render a composition as RGBA PNG frames into out_dir (element-XX.png). Returns the sorted frame list."""
     if not available():
         raise RuntimeError("Remotion is not installed: run 'npm install' in studio/integrations/remotion (needs Node.js 18+)")
-    out_dir = Path(out_dir)
+    out_dir = Path(out_dir).resolve()          # Remotion runs in its own folder: a relative path would land there
     out_dir.mkdir(parents=True, exist_ok=True)
     for f in out_dir.glob("element-*.png"):
         f.unlink()

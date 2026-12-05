@@ -36,12 +36,18 @@ const useLife = () => {
 // Big title: each word drops in on its own spring, with a slightly different angle per word (hand-made feel).
 export const TitleCard: React.FC<GraphicProps> = ({text, sub, lang, accent, width, seed}) => {
   const {f, fps, out} = useLife();
-  const words = text.split(/\s+/).filter(Boolean);
+  // a one-letter word ("A") stays with the next word, so it never hangs at the end of a line
+  const words = text.split(/\s+/).filter(Boolean).reduce((acc: string[], w) => {
+    const prev = acc[acc.length - 1];
+    if (prev !== undefined && prev.length === 1 && /[A-Za-z]/.test(prev)) acc[acc.length - 1] = prev + '\u00a0' + w;
+    else acc.push(w);
+    return acc;
+  }, []);
   const size = width * (words.length > 5 ? 0.085 : 0.1);
   return (
     <AbsoluteFill style={{justifyContent: 'flex-start', alignItems: 'center', paddingTop: width * 0.32, opacity: out}}>
       <FontFaces />
-      <div style={{width: width * 0.86, textAlign: 'center', lineHeight: 1.15}}>
+      <div style={{width: width * 0.86, textAlign: 'center', lineHeight: 1.15, textWrap: 'balance'}}>
         {words.map((w, i) => {
           const s = spring({frame: f - i * 3, fps, config: {damping: 11, mass: 0.6}});
           const rot = (random(`${seed}-${i}`) - 0.5) * 8 * (1 - s) ;

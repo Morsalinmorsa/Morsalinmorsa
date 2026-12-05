@@ -1,2 +1,0 @@
-- Voice was only 8.1 dB above the music: music now dips deeper under speech (0.8, was 0.75). <!-- rule:duck_deeper -->
-- Voice was only 8.1 dB above the music: music volume lowered to 0.18. <!-- rule:music_loud -->

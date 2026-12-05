@@ -16,3 +16,9 @@
 {"time": "2026-12-05 11:40:15", "param": "duck_depth", "value": 0.75, "reason": "voice_over_music_db=8.7 < 10"}
 {"time": "2026-12-05 11:40:15", "param": "ambience_level", "value": 0.5, "reason": "voice_over_music_db=8.7 < 10"}
 {"time": "2026-12-05 11:40:15", "param": "music_volume", "value": 0.26, "reason": "voice_over_music_db=8.7 < 10"}
+{"time": "2026-12-05 11:54:12", "param": "duck_depth", "value": 0.8, "reason": "voice_over_music_db=7.5 < 10"}
+{"time": "2026-12-05 11:54:12", "param": "ambience_level", "value": 0.4, "reason": "voice_over_music_db=7.5 < 10"}
+{"time": "2026-12-05 11:54:13", "param": "music_volume", "value": 0.22, "reason": "voice_over_music_db=7.5 < 10"}
+{"time": "2026-12-05 11:56:39", "param": "duck_depth", "value": 0.85, "reason": "voice_over_music_db=8.5 < 10"}
+{"time": "2026-12-05 11:56:39", "param": "ambience_level", "value": 0.3, "reason": "voice_over_music_db=8.5 < 10"}
+{"time": "2026-12-05 11:56:39", "param": "music_volume", "value": 0.18, "reason": "voice_over_music_db=8.5 < 10"}
