@@ -1,0 +1,48 @@
+{
+ "title": "Animator",
+ "skills": [
+  "locomotion cycles",
+  "jumps with anticipation",
+  "facial expressions",
+  "audio-driven lip sync",
+  "blinks and idle",
+  "time warp (slow-mo, freeze)"
+ ],
+ "tools": [
+  "python",
+  "numpy"
+ ],
+ "workflows": {
+  "animate": [
+   "time warp per scene",
+   "story positions",
+   "plan scene motion",
+   "lip sync",
+   "self-check"
+  ]
+ },
+ "tests": [
+  {
+   "name": "lipsync",
+   "text": "Thank you, Tara!"
+  }
+ ],
+ "params": {
+  "lipsync_gain": 1.0
+ },
+ "rules": [
+  {
+   "id": "lips",
+   "metric": "lipsync_corr",
+   "op": "<",
+   "value": 0.5,
+   "param": "lipsync_gain",
+   "step": 0.15,
+   "min": 0.8,
+   "max": 1.6,
+   "default": 1.0,
+   "note": "Lip sync matched the voice weakly (r={value}): mouth gain raised to {new}."
+  }
+ ],
+ "technique": "audio_lipsync"
+}

@@ -1,0 +1,1 @@
+- Scenes did not match (Delta E 11.88): shot matching strength raised to 1.0. <!-- rule:match -->

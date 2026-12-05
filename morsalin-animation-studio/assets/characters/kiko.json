@@ -1,0 +1,1 @@
+{"name": "Kiko", "species": "cat", "body": "#F2994A", "belly": "#FFF1DC", "accent": "#FF7B93", "eye_size": 1.15, "height": 0.95, "chubby": 1.0, "outline": 1.0, "accessory": "scarf", "accessory_color": "#3AA0FF", "voices": {"edge_en": "en-US-AnaNeural", "edge_bn": "bn-BD-NabanitaNeural", "kokoro": "af_nicole"}, "pitch": "+15Hz", "rate": "+0%"}

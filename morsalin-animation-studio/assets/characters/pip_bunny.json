@@ -1,0 +1,1 @@
+{"name": "Pip", "species": "bunny", "body": "#F4F1EE", "belly": "#FFFFFF", "accent": "#FF9AB0", "eye_size": 1.2, "height": 0.85, "chubby": 0.95, "outline": 1.0, "accessory": "bow", "accessory_color": "#FF4F7A", "voices": {"edge_en": "en-US-AnaNeural", "edge_bn": "bn-BD-NabanitaNeural", "kokoro": "af_sky"}, "pitch": "+20Hz", "rate": "+0%"}

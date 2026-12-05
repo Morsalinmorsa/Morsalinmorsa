@@ -1,0 +1,5 @@
+# Whisper word timings + transcribing your own narration recording (downloads a speech model on first use)
+faster-whisper>=1.0
+pytest>=8.0
+# Remotion titles: needs Node.js 18+, then: cd studio/integrations/remotion && npm install
+# ComfyUI concept frames: install ComfyUI separately and start it with: python main.py --lowvram

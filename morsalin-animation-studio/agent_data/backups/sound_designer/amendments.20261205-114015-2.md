@@ -1,0 +1,2 @@
+- Voice was only 8.7 dB above the music: music now dips deeper under speech (0.75, was 0.7). <!-- rule:duck_deeper -->
+- Ambience was covering the voice: ambience level now 0.5 (was 0.6). <!-- rule:ambience_lower -->

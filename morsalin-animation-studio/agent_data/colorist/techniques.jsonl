@@ -1,0 +1,5 @@
+{"time": "2026-12-05 11:26:43", "technique": "lab_match", "params": {"target_saturation": 120, "match_strength": 0.7, "contrast": 1.05, "max_gain": 1.35}, "score": 86.4, "project": "evaluation"}
+{"time": "2026-12-05 11:54:12", "technique": "lab_match", "params": {"target_saturation": 120, "match_strength": 0.8, "contrast": 1.05, "max_gain": 1.35}, "score": 86.0, "project": "Tara and Dadu: A Story of Kindness"}
+{"time": "2026-12-05 11:56:39", "technique": "lab_match", "params": {"target_saturation": 120, "match_strength": 0.9, "contrast": 1.05, "max_gain": 1.35}, "score": 90.2, "project": "Tara and Dadu: A Story of Kindness"}
+{"time": "2026-12-05 12:29:00", "technique": "lab_match", "params": {"target_saturation": 120, "match_strength": 1.0, "contrast": 1.05, "max_gain": 1.35}, "score": 88.5, "project": "তারা আর নানু: ধৈর্যের গল্প"}
+{"time": "2026-12-05 12:31:42", "technique": "lab_match", "params": {"target_saturation": 120, "match_strength": 1.0, "contrast": 1.05, "max_gain": 1.35}, "score": 87.7, "project": "evaluation"}

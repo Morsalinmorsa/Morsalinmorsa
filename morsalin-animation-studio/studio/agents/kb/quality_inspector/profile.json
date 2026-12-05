@@ -1,0 +1,36 @@
+{
+ "title": "Quality Inspector",
+ "skills": [
+  "broadcast QC",
+  "OpenCV video scanning",
+  "Whisper speech check",
+  "agent scoring",
+  "issue routing"
+ ],
+ "tools": [
+  "ffmpeg",
+  "opencv",
+  "whisper"
+ ],
+ "workflows": {
+  "inspect": [
+   "technical checks",
+   "picture scan",
+   "speech check",
+   "content rules",
+   "score agents",
+   "route issues"
+  ]
+ },
+ "tests": [
+  {
+   "name": "black_frame_detect"
+  }
+ ],
+ "params": {
+  "pass_score": 75,
+  "whisper_check": true
+ },
+ "rules": [],
+ "technique": "full_qc"
+}

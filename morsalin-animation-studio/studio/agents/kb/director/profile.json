@@ -1,0 +1,87 @@
+{
+ "title": "Director",
+ "skills": [
+  "prompt-to-brief parsing (English + Bangla)",
+  "stage planning and delegation",
+  "checkpoint / resume",
+  "preview gating",
+  "score-based retry decisions",
+  "production reporting"
+ ],
+ "tools": [
+  "python",
+  "blender",
+  "ffmpeg"
+ ],
+ "workflows": {
+  "make": [
+   "idea",
+   "script",
+   "storyboard",
+   "assets",
+   "voice",
+   "animation",
+   "cgi",
+   "vfx",
+   "render",
+   "editing",
+   "color",
+   "voiceover",
+   "sound",
+   "qa",
+   "export"
+  ],
+  "approve_final": [
+   "voice",
+   "animation",
+   "cgi",
+   "vfx",
+   "render",
+   "editing",
+   "color",
+   "voiceover",
+   "sound",
+   "qa",
+   "export"
+  ],
+  "resume": [
+   "load checkpoint",
+   "skip done stages",
+   "continue render from last frame"
+  ]
+ },
+ "tests": [
+  {
+   "name": "brief_en",
+   "prompt": "A 30 second 2D story where Arif finds a lost ball and gives it back, teach honesty"
+  },
+  {
+   "name": "brief_bn",
+   "prompt": "তারা আর নানুর একটা ৪৫ সেকেন্ডের গল্প, ধৈর্যের শিক্ষা"
+  },
+  {
+   "name": "full_draft",
+   "prompt": "Tara helps Dadu pick up mangoes, kindness, 12 seconds"
+  }
+ ],
+ "params": {
+  "preview_quality": "draft",
+  "auto_final": false,
+  "max_agent_retries": 1
+ },
+ "rules": [
+  {
+   "id": "retries",
+   "metric": "failed_stages",
+   "op": ">",
+   "value": 0,
+   "param": "max_agent_retries",
+   "step": 1,
+   "min": 1,
+   "max": 3,
+   "default": 1,
+   "note": "{value} stage(s) failed in the last run: allow up to {new} redo attempts per agent (was {old})."
+  }
+ ],
+ "technique": "delegation"
+}

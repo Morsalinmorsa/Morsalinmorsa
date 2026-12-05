@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+models/
+projects/*/renders/
+projects/*/cache/
+projects/*/output/*.wav
+doctor_report.json
+.pytest_cache/
+projects/
+agent_data/reports/*.json
+agent_data/backups/

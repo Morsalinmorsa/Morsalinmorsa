@@ -1,0 +1,75 @@
+{
+ "title": "Sound Designer",
+ "skills": [
+  "music composition (procedural)",
+  "ducking",
+  "foley from animation events",
+  "ambience",
+  "loudness mastering"
+ ],
+ "tools": [
+  "numpy",
+  "soundfile",
+  "ffmpeg"
+ ],
+ "workflows": {
+  "mix": [
+   "voice bus",
+   "music bed",
+   "SFX from events",
+   "ambience",
+   "duck",
+   "limit",
+   "measure"
+  ]
+ },
+ "tests": [
+  {
+   "name": "mix_levels"
+  }
+ ],
+ "params": {
+  "music_volume": 0.3,
+  "duck_depth": 0.7,
+  "ambience_level": 0.6
+ },
+ "rules": [
+  {
+   "id": "duck_deeper",
+   "metric": "voice_over_music_db",
+   "op": "<",
+   "value": 10,
+   "param": "duck_depth",
+   "step": 0.05,
+   "min": 0.55,
+   "max": 0.85,
+   "default": 0.7,
+   "note": "Voice was only {value} dB above the music: music now dips deeper under speech ({new}, was {old})."
+  },
+  {
+   "id": "ambience_lower",
+   "metric": "voice_over_music_db",
+   "op": "<",
+   "value": 10,
+   "param": "ambience_level",
+   "step": -0.1,
+   "min": 0.2,
+   "max": 1.0,
+   "default": 0.6,
+   "note": "Ambience was covering the voice: ambience level now {new} (was {old})."
+  },
+  {
+   "id": "music_loud",
+   "metric": "voice_over_music_db",
+   "op": "<",
+   "value": 10,
+   "param": "music_volume",
+   "step": -0.04,
+   "min": 0.12,
+   "max": 0.45,
+   "default": 0.3,
+   "note": "Voice was only {value} dB above the music: music volume lowered to {new}."
+  }
+ ],
+ "technique": "ducked_mix"
+}

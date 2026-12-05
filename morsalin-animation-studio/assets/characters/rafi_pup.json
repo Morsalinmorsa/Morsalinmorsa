@@ -1,0 +1,1 @@
+{"name": "Rafi", "species": "pup", "body": "#D9B38C", "belly": "#FFF6EA", "accent": "#3D2A20", "eye_size": 1.1, "height": 1.0, "chubby": 1.0, "outline": 1.0, "accessory": "hat", "accessory_color": "#2E9E5B", "voices": {"edge_en": "en-US-AndrewNeural", "edge_bn": "bn-BD-PradeepNeural", "kokoro": "am_adam"}, "pitch": "+5Hz", "rate": "+0%"}

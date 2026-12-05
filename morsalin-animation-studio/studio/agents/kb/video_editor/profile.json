@@ -1,0 +1,55 @@
+{
+ "title": "Video Editor",
+ "skills": [
+  "pacing",
+  "transition choice",
+  "overlay compositing",
+  "subtitles",
+  "end card",
+  "NVENC/x264 encoding",
+  "4K upscale"
+ ],
+ "tools": [
+  "ffmpeg",
+  "python",
+  "opencv",
+  "pillow"
+ ],
+ "workflows": {
+  "edit": [
+   "edit decision list",
+   "overlays",
+   "rough-cut check"
+  ],
+  "export": [
+   "final encode",
+   "srt",
+   "4k option",
+   "backup old files"
+  ]
+ },
+ "tests": [
+  {
+   "name": "encode_check"
+  }
+ ],
+ "params": {
+  "transition_seconds": 0.34,
+  "upscale_4k": false
+ },
+ "rules": [
+  {
+   "id": "frozen",
+   "metric": "frozen_runs",
+   "op": ">",
+   "value": 0,
+   "param": "transition_seconds",
+   "step": 0.04,
+   "min": 0.2,
+   "max": 0.6,
+   "default": 0.34,
+   "note": "{value} frozen stretch(es) found: transitions lengthened to {new}s to keep motion going."
+  }
+ ],
+ "technique": "beat_cuts"
+}
