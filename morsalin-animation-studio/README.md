@@ -174,6 +174,59 @@ End card on every video: logo, *The End*, channel name and a *Subscribe* button.
 `python -m studio.branding` renders the channel logo, banner, watermark and an episode thumbnail from the real
 characters, and writes them to `../golpo-gram-channel/`. Use `--name` and `--bn` to change the channel name.
 
+## 10. AI VFX Studio: 12 agents, one prompt -> finished video
+
+A Director agent turns one prompt into a finished MP4 by handing work to 11 specialist agents, checking each
+result, and retrying or fixing what fails.
+
+```
+python -m studio.agents make "Tara helps Dadu pick up mangoes, kindness, 40 seconds"      # draft preview first
+python -m studio.agents approve projects/<name>          # final 1080p (add --4k for a 4K copy)
+python -m studio.agents resume projects/<name>           # continue an interrupted run
+python -m studio.agents status projects/<name>
+python -m studio.agents hardware                          # GPU, VRAM, RAM, encoder, low-VRAM plan
+python -m studio.agents tools                             # which tools are installed
+python -m studio.agents evaluate [--agents colorist ...] [--full]   # test projects + scores
+python -m studio.agents export-claude-agents              # .claude/agents/mas-*.md for Claude Code
+```
+
+Bangla prompts work too: `python -m studio.agents make "তারা আর দাদু, ধৈর্যের গল্প, ৩০ সেকেন্ড" --style 2d`.
+Options: `--duration`, `--style 2d|3d`, `--language en|bn`, `--voice-engine auto|edge|piper|kokoro`, `--final`.
+
+**Pipeline:** Idea -> Script -> Storyboard -> Assets -> Voice -> Animation -> CGI -> VFX -> Render -> Editing ->
+Color -> Voiceover check -> Sound -> Quality inspection -> Export. The voice is recorded before animation because
+lip sync and scene timing come from it; the Voiceover stage then checks it (level, speed, Whisper word errors).
+
+| Agent | Does | Tools |
+|---|---|---|
+| Director | reads the brief, runs stages, judges scores, retries, writes the report | all |
+| Script Writer | story or script, fitted to the speaking speed, lesson line | story module |
+| Storyboard Artist | shot plan, camera variety, storyboard sheet | ComfyUI (optional) |
+| CGI Artist | characters, sets, cameras, 2D/3D style, character locks, renders | Blender Python API |
+| Animator | body animation, blinks, lip sync | numpy |
+| VFX Artist | particles, bloom, light leak, grain, vignette | OpenCV |
+| Motion Designer | title, name labels, lesson card (en/bn) | Remotion |
+| Video Editor | cuts, transitions, subtitles, end card, master, 4K upscale | FFmpeg (NVENC) |
+| Colorist | measured per-scene grade, shot matching | OpenCV (Lab) |
+| Voice Artist | voices, cast memory, Whisper check | Edge TTS, Piper, Kokoro, Whisper |
+| Sound Designer | music, SFX, ducking, -14 LUFS | FFmpeg |
+| Quality Inspector | black/frozen/flicker frames, levels, speech, credits, end card; sends issues to the right agent | FFmpeg, OpenCV, Whisper |
+
+Every agent has `studio/agents/kb/<agent>/instructions.md`, `knowledge.md` and `profile.json` (skills, tools,
+workflows, tests, settings, learning rules). What they learn is saved in `agent_data/<agent>/`: changed settings,
+successful techniques, errors and recoveries, and new rules added to their instructions. Each project keeps
+its own agent memory in `projects/<name>/agents/`. Files are never overwritten without a copy in `backups/`.
+
+**Your PC (Windows, RTX 3060 Ti 8 GB, 16 GB RAM):** the hardware check picks Cycles on CUDA/OptiX, NVENC
+encoding, Whisper on the GPU, and low-VRAM mode: renders run one at a time, ComfyUI memory is freed before
+Blender starts, and jobs wait when RAM is low. Extra setup:
+
+- Piper voices (offline Bangla): `python -m studio.integrations.piper_tts --download`
+- Remotion titles: install Node.js 18+, then `cd studio/integrations/remotion && npm install`
+- ComfyUI (optional concept frames): start it with `python main.py --lowvram`; the agents find it on port 8188.
+
+No paid API is used. Edge TTS is a free online voice; everything else runs on your PC.
+
 ---
 
 ### বাংলায় সংক্ষেপে
@@ -183,3 +236,4 @@ characters, and writes them to `../golpo-gram-channel/`. Use `--name` and `--bn`
 ৩. ট্যাব ২-এ চরিত্র ও পরিবেশ বেছে নিন বা নতুন বানান।
 ৪. ট্যাব ৩-এ আগে **Draft** দিয়ে দেখে নিন, তারপর **Final 1080p** রেন্ডার করুন। থামলে **Resume** চাপুন।
 ৫. ভিডিও তৈরি হয় `projects/<নাম>/output/` ফোল্ডারে, সাথে সাবটাইটেলের `.srt` ফাইল।
+৬. এজেন্ট দিয়ে এক লাইনে ভিডিও: `python -m studio.agents make "আপনার গল্পের আইডিয়া"`, দেখে ভালো লাগলে `approve`।

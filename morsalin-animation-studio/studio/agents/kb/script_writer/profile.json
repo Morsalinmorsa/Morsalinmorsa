@@ -1,0 +1,67 @@
+{
+ "title": "Script Writer",
+ "skills": [
+  "beat-sheet story writing",
+  "English and Bangla kids' language",
+  "dialogue formatting",
+  "line splitting to speech rate",
+  "lesson writing"
+ ],
+ "tools": [
+  "python"
+ ],
+ "workflows": {
+  "from_idea": [
+   "detect lesson",
+   "write beats",
+   "fit duration",
+   "split long lines",
+   "self-check"
+  ],
+  "from_script": [
+   "parse lines",
+   "detect speakers",
+   "split long lines",
+   "self-check"
+  ]
+ },
+ "tests": [
+  {
+   "name": "idea_en",
+   "idea": "Arif finds a lost ball and gives it back, teach honesty",
+   "language": "en",
+   "duration": 30
+  },
+  {
+   "name": "idea_bn",
+   "idea": "নানু ফুল গাছ লাগায়, ধৈর্যের শিক্ষা",
+   "language": "bn",
+   "duration": 30
+  },
+  {
+   "name": "long_line",
+   "language": "en",
+   "duration": 15,
+   "script": "Tara walked to the school fair with her bright red bag full of drawings, and her best friend Arif was very excited about the big painting contest that afternoon.\nDadu: \"Thank you!\""
+  }
+ ],
+ "params": {
+  "max_words_per_scene": 18,
+  "split_long_lines": true
+ },
+ "rules": [
+  {
+   "id": "rate",
+   "metric": "words_per_second",
+   "op": ">",
+   "value": 2.9,
+   "param": "max_words_per_scene",
+   "step": -2,
+   "min": 10,
+   "max": 24,
+   "default": 18,
+   "note": "Lines were too fast to speak ({value} words/s): scene lines now max {new} words (was {old})."
+  }
+ ],
+ "technique": "beat_sheet"
+}

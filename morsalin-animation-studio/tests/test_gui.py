@@ -31,8 +31,8 @@ def test_window_story_flow(app, tmp_path):
     w.table.selectRow(8)
     w.del_scene()
     assert w.table.rowCount() == 8
-    w.lang.setCurrentIndex(1)                     # Bangla -> only Edge Bangla voices
-    assert all("bn-" in w.narrator.itemData(i) for i in range(w.narrator.count()))
+    w.lang.setCurrentIndex(1)                     # Bangla -> only Bangla voices (Edge + Piper)
+    assert all(("bn-" in w.narrator.itemData(i)) or w.narrator.itemData(i).startswith("bn_") for i in range(w.narrator.count()))
     w.lang.setCurrentIndex(0)
     w.collect()
     w.project.save(tmp_path / "gui_test")

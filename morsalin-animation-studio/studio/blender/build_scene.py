@@ -24,6 +24,7 @@ sc = bpy.context.scene
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
 CYCLES = SPEC.get("engine", "EEVEE") == "CYCLES"
+STYLE2D = SPEC.get("style", "3d") == "2d"   # flat 2D cartoon look: flat colours, thick ink, no shadows, flat (orthographic) camera
 
 
 def log(*a):
@@ -134,10 +135,14 @@ def toon(color, name=None, tint=(1, 1, 1)):
         ramp = nt.nodes.new("ShaderNodeValToRGB")
         ramp.color_ramp.interpolation = "CONSTANT"
         e = ramp.color_ramp.elements
-        e[0].position, e[0].color = 0.0, (0.60, 0.58, 0.68, 1)
-        e[1].position, e[1].color = 0.55, (0.86, 0.85, 0.88, 1)
-        e3 = e.new(0.95)
-        e3.color = (1.04, 1.02, 1.0, 1)
+        if STYLE2D:   # two flat bands only: base colour + one soft shade, like hand-painted cel animation
+            e[0].position, e[0].color = 0.0, (0.80, 0.78, 0.86, 1)
+            e[1].position, e[1].color = 0.35, (1.0, 1.0, 1.0, 1)
+        else:
+            e[0].position, e[0].color = 0.0, (0.60, 0.58, 0.68, 1)
+            e[1].position, e[1].color = 0.55, (0.86, 0.85, 0.88, 1)
+            e3 = e.new(0.95)
+            e3.color = (1.04, 1.02, 1.0, 1)
         mix = nt.nodes.new("ShaderNodeMixRGB")
         mix.blend_type = "MULTIPLY"
         mix.inputs[0].default_value = 1.0
@@ -179,7 +184,10 @@ def outline_mat():
 
 
 def pbr(name, kind, c1, c2=None, rough=0.8, bump=0.2, scale=5.0, emit_strength=0.0):
-    """Procedural realistic materials."""
+    """Procedural realistic materials (a flat toon colour in 2D style)."""
+    if STYLE2D and not emit_strength:
+        mix = c1 if c2 is None else [(a * 0.6 + b * 0.4) for a, b in zip(c1, c2)]
+        return toon(list(mix[:3]))
     key = ("pbr", name, kind, tuple(round(x, 3) for x in c1))
     if key in MATS:
         return MATS[key]
@@ -329,6 +337,8 @@ def bm_shape(shape, scale=(1, 1, 1), seg=20):
 def add_outline(ob, width):
     if width <= 0:
         return
+    if STYLE2D:
+        width *= 1.7
     ob.data.materials.append(outline_mat())
     md = ob.modifiers.new("Outline", "SOLIDIFY")
     md.thickness = width
@@ -402,7 +412,7 @@ def setup_render():
         safe(ee, "use_motion_blur", mb)
         safe(ee, "motion_blur_shutter", 0.5)
         safe(ee, "motion_blur_steps", 1)
-        safe(ee, "use_shadows", True)
+        safe(ee, "use_shadows", not STYLE2D)
         safe(ee, "use_raytracing", False)
         safe(r, "use_motion_blur", mb)
     log("engine", r.engine, "Blender", ".".join(map(str, BV)))
@@ -436,6 +446,8 @@ def setup_world(L):
     # sun
     sd = bpy.data.lights.new("Sun", "SUN")
     sd.energy = li["power"]
+    if STYLE2D:
+        safe(sd, "use_shadow", False)
     sd.color = li["sun"]
     sd.angle = R(2.5)
     safe(sd, "use_contact_shadow", True)
@@ -849,6 +861,10 @@ def build_camera(C):
         animate(cam, "location", ax, [l[ax] for l in loc])
         animate(cam, "rotation_euler", ax, [r[ax] for r in C["rot"]], R(1))
     animate_scalar(cd, "lens", C["lens"])
+    if STYLE2D:   # flat camera: orthographic, framing the same height as the perspective shot at the focus distance
+        cd.type = "ORTHO"
+        animate_scalar(cd, "ortho_scale", [max(0.5, f * 36.0 / max(1.0, l)) for f, l in zip(C["focus"], C["lens"])])
+        return cam
     if SPEC.get("dof", True):
         cd.dof.use_dof = True
         cd.dof.aperture_fstop = C.get("fstop", 2.8)

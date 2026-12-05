@@ -81,9 +81,9 @@ def match_speaker(speaker, hero, friend):
         return None
     s = speaker.lower()
     for role, c in (("hero", hero), ("friend", friend)):
-        n = c["name"].lower()
-        if s == n or s in n or n in s or s.split()[-1] in n.split():
-            return role
+        for n in (c["name"].lower(), (c.get("name_bn") or "").lower()):
+            if n and (s == n or s in n or n in s or s.split()[-1] in n.split()):
+                return role
     return "friend" if s != "narrator" else None
 
 
@@ -174,6 +174,7 @@ LESSONS = {
         "patient": ["ধৈর্য ধরলে কঠিন কাজও সহজ হয়"],
     },
 }
+GOAL_SHORT_BN = {"গ্রামের মেলায়": "মেলা", "বড় বাজারে": "বাজার", "ফুলের উৎসবে": "উৎসব"}
 NOUN_BN = {"girl": "মেয়ে", "boy": "ছেলে", "grandpa": "দাদু", "grandma": "নানু", "child": "শিশু", "woman": "মহিলা", "man": "লোক"}
 SPECIES = {"en": {"human": "child", "cat": "kitten", "bunny": "bunny", "bear": "bear cub", "pup": "puppy", "fox": "fox"},
            "bn": {"human": "শিশু", "cat": "বিড়ালছানা", "bunny": "খরগোশ", "bear": "ভালুকছানা", "pup": "কুকুরছানা", "fox": "শিয়ালছানা"}}
@@ -197,6 +198,8 @@ def write_story(idea, hero, friend, env, duration=30, language="en", seed=7):
     items = ITEMS[lang][item]
     lesson = rng.choice(LESSONS[lang][lesson_kind(idea)])
     H, Fr = hero["name"], friend["name"]
+    if lang == "bn":       # Bangla stories use the Bangla spelling of the names when the character has one
+        H, Fr = hero.get("name_bn") or H, friend.get("name_bn") or Fr
     sp = SPECIES[lang].get(hero.get("species"), SPECIES[lang]["cat"])
     if hero.get("species") == "human" and hero.get("noun"):
         sp = hero["noun"] if lang == "en" else NOUN_BN.get(hero["noun"], sp)
@@ -219,10 +222,10 @@ def write_story(idea, hero, friend, env, duration=30, language="en", seed=7):
     else:
         goal = rng.choice(["গ্রামের মেলায়", "বড় বাজারে", "ফুলের উৎসবে"])
         lines = [
-            f"{place} গ্রামে থাকত {H} নামের এক হাসিখুশি {sp}।",
+            f"{env.get('name_bn') or 'ছোট্ট এক'} গ্রামে থাকত {H} নামের এক হাসিখুশি {sp}।",
             f"এক সকালে {H} দৌড়ে যাচ্ছিল {goal}।",
             f"হঠাৎ {Fr} হোঁচট খেলেন, আর সব {items} চারদিকে ছড়িয়ে পড়ল!",
-            f"{H} থেমে গেল। মেলা একটু পরে হলেও চলবে।",
+            f"{H} থেমে গেল। {GOAL_SHORT_BN.get(goal, 'মেলা')} একটু পরে হলেও চলবে।",
             f'{H}: "চিন্তা করবেন না, {Fr}! আমি সাহায্য করছি!"',
             f"{H} সব {items} কুড়িয়ে তুলল, আর লাফ দিয়ে শেষটাও ধরল।",
             f'{Fr}: "ধন্যবাদ, {H}। তোমার মনটা খুব ভালো।"',

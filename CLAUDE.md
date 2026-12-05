@@ -32,4 +32,5 @@ This repo holds Morsalin's video edits and editing guides.
 - `style3d-video/`: Shudhu Tomake in the reference style (v3 = hand-edited feel, part 2 = real behind-the-scenes)
 - `turbodl/`: Android download manager app
 - `morsalin-animation-studio/`: story-to-cartoon-short app (Blender + FFmpeg + PySide6). Run `python -m studio.cli demo` or the GUI (`python -m studio`); demo MP4 in `demo/`; channel art via `python -m studio.branding`
+- `morsalin-animation-studio/studio/agents/`: AI VFX Studio, 12 agents (Director + 11) that turn one prompt into a video: `python -m studio.agents make "..."` then `approve`. Knowledge bases in `studio/agents/kb/`, learned lessons in `agent_data/`, scores via `python -m studio.agents evaluate`. Claude Code subagents: `.claude/agents/mas-*.md`
 - `fox-golden-apple/`: kids story video "The Little Fox and the Golden Apple"

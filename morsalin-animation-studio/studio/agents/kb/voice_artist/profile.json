@@ -1,0 +1,62 @@
+{
+ "title": "Voice Artist",
+ "skills": [
+  "multi-engine TTS",
+  "Bangla voices",
+  "voice casting per character",
+  "word timing",
+  "Whisper verification",
+  "engine fallback"
+ ],
+ "tools": [
+  "edge-tts",
+  "piper",
+  "kokoro",
+  "whisper",
+  "ffmpeg"
+ ],
+ "workflows": {
+  "record": [
+   "cast voices",
+   "synthesise lines",
+   "fallback engines",
+   "word timings"
+  ],
+  "verify": [
+   "clipping",
+   "speech rate",
+   "Whisper WER"
+  ]
+ },
+ "tests": [
+  {
+   "name": "line_en",
+   "text": "Don't worry, Dadu. I will help you.",
+   "language": "en"
+  },
+  {
+   "name": "line_bn",
+   "text": "চিন্তা করবেন না দাদু, আমি সাহায্য করব।",
+   "language": "bn"
+  }
+ ],
+ "params": {
+  "speed": 1.0,
+  "verify_with_whisper": true
+ },
+ "rules": [
+  {
+   "id": "wer",
+   "metric": "wer",
+   "op": ">",
+   "value": 0.25,
+   "param": "speed",
+   "step": -0.05,
+   "min": 0.85,
+   "max": 1.1,
+   "default": 1.0,
+   "note": "Whisper misheard {value} of the words: speaking speed lowered to {new}."
+  }
+ ],
+ "technique": "edge_then_offline"
+}

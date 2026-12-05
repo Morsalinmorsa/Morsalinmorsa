@@ -9,6 +9,7 @@ QUALITY = {
     # name: output size, render size, eevee samples, motion blur, fps
     "preview": {"out": (720, 1280), "render": (720, 1280), "samples": 4, "motion_blur": False, "label": "Fast preview 720p"},
     "final": {"out": (1080, 1920), "render": (1080, 1920), "samples": 16, "motion_blur": True, "label": "Final 1080p"},
+    "4k": {"out": (2160, 3840), "render": (2160, 3840), "samples": 16, "motion_blur": True, "label": "Final 4K (slow, optional)"},
 }
 
 DEFAULTS = {
@@ -19,7 +20,7 @@ DEFAULTS = {
     "language": "en",              # en | bn
     "duration": 30,                # target seconds
     "fps": 30,
-    "voice_engine": "auto",        # auto | edge | kokoro
+    "voice_engine": "auto",        # auto | edge | piper | kokoro
     "narrator_voice": "en-US-AnaNeural",
     "music_mood": "happy",         # happy | gentle | adventure | emotional | none
     "music_file": "",              # optional own music from the asset library
@@ -30,6 +31,7 @@ DEFAULTS = {
     "quality": "final",
     "render_scale": 1.0,           # <1 renders smaller frames and upscales (slow PCs)
     "engine": "EEVEE",             # EEVEE | CYCLES
+    "style": "3d",                 # 3d (toon characters in a 3D world) | 2d (flat colours, thick ink, flat camera)
     "cycles_samples": 64,
     "parallel_jobs": 1,
     "blender_path": "",

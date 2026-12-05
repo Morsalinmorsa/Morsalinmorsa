@@ -1,0 +1,49 @@
+{
+ "title": "Sound Designer",
+ "skills": [
+  "music composition (procedural)",
+  "ducking",
+  "foley from animation events",
+  "ambience",
+  "loudness mastering"
+ ],
+ "tools": [
+  "numpy",
+  "soundfile",
+  "ffmpeg"
+ ],
+ "workflows": {
+  "mix": [
+   "voice bus",
+   "music bed",
+   "SFX from events",
+   "ambience",
+   "duck",
+   "limit",
+   "measure"
+  ]
+ },
+ "tests": [
+  {
+   "name": "mix_levels"
+  }
+ ],
+ "params": {
+  "music_volume": 0.3
+ },
+ "rules": [
+  {
+   "id": "music_loud",
+   "metric": "voice_over_music_db",
+   "op": "<",
+   "value": 10,
+   "param": "music_volume",
+   "step": -0.04,
+   "min": 0.12,
+   "max": 0.45,
+   "default": 0.3,
+   "note": "Voice was only {value} dB above the music: music volume lowered to {new}."
+  }
+ ],
+ "technique": "ducked_mix"
+}

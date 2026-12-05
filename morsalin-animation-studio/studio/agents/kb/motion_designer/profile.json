@@ -1,0 +1,55 @@
+{
+ "title": "Motion Designer",
+ "skills": [
+  "kinetic typography",
+  "lower thirds",
+  "title and lesson cards",
+  "Bangla typography",
+  "safe-area layout"
+ ],
+ "tools": [
+  "remotion",
+  "node",
+  "pillow",
+  "opencv"
+ ],
+ "workflows": {
+  "graphics": [
+   "title card",
+   "lower thirds for first lines",
+   "lesson card",
+   "safe-area check"
+  ]
+ },
+ "tests": [
+  {
+   "name": "title_en",
+   "text": "Tara and the Rolling Mangoes"
+  },
+  {
+   "name": "title_bn",
+   "text": "তারা আর গড়িয়ে পড়া আম"
+  }
+ ],
+ "params": {
+  "title_seconds": 3.0,
+  "title_scale": 1.0,
+  "lower_thirds": true,
+  "lesson_card": true
+ },
+ "rules": [
+  {
+   "id": "safe",
+   "metric": "text_outside_safe",
+   "op": ">",
+   "value": 0.02,
+   "param": "title_scale",
+   "step": -0.08,
+   "min": 0.7,
+   "max": 1.2,
+   "default": 1.0,
+   "note": "{value} of the text left the safe area: titles scaled to {new}."
+  }
+ ],
+ "technique": "remotion_springs"
+}

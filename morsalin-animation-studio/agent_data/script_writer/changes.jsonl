@@ -1,0 +1,2 @@
+{"time": "2026-12-05 11:20:38", "param": "max_words_per_scene", "value": 16, "reason": "words_per_second=8.03 > 2.9"}
+{"time": "2026-12-05 11:25:51", "param": "max_words_per_scene", "value": 14, "reason": "words_per_second=3.0 > 2.9"}

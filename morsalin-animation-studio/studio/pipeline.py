@@ -65,18 +65,22 @@ class Pipeline:
             if not sc["text"].strip():
                 res.append(None)
                 continue
+            vp = None
             if sc.get("role") in ("hero", "friend"):
                 c = hero if sc["role"] == "hero" else friend
                 ve = c["voices"].get("edge_bn" if p["language"] == "bn" else "edge_en")
                 vk = c["voices"].get("kokoro", "af_heart")
+                vp = c["voices"].get("piper_bn" if p["language"] == "bn" else "piper_en")
                 pitch, crate = c.get("pitch", "+0Hz"), c.get("rate", "+0%")
                 r = f"{int(crate.strip('%')) + int(rate.strip('%')):+d}%"
             else:
-                ve = p["narrator_voice"] if p["narrator_voice"].count("-") >= 2 else ("bn-BD-NabanitaNeural" if p["language"] == "bn" else "en-US-AnaNeural")
-                vk = p["narrator_voice"] if "_" in p["narrator_voice"] else "af_heart"
+                nv, kind = p["narrator_voice"], narration.voice_kind(p["narrator_voice"])
+                ve = nv if kind == "edge" else ("bn-BD-NabanitaNeural" if p["language"] == "bn" else "en-US-AnaNeural")
+                vk = nv if kind == "kokoro" else "af_heart"
+                vp = nv if kind == "piper" else None
                 pitch, r = "+0Hz", rate
             info = narration.synth_line(sc["text"], ve, vk, p["voice_engine"], p["language"], p.cache / "voice", rate=r, pitch=pitch, speed=speed,
-                                        align="whisper" if p.get("whisper_align") else "none")
+                                        align="whisper" if p.get("whisper_align") else "none", voice_piper=vp)
             res.append(info)
         self.progress("voices", 1.0, "Voices ready")
         return res
@@ -153,6 +157,8 @@ class Pipeline:
                     "cycles_samples": p["cycles_samples"], "motion_blur": q["motion_blur"], "dof": p["dof"], "env": layout,
                     "characters": rc, "anim": {k: an[k] for k in ("hero", "friend", "items", "basket")}, "camera": cam,
                     "particles": parts, "prop": sc.get("prop", "apple")}
+            if p.get("style", "3d") == "2d":      # only added for 2D, so existing 3D render caches stay valid
+                spec["style"] = "2d"
             h = stable_hash(spec)
             out_dir = p.renders / f"{quality}_{rw}x{rh}" / f"scene_{sc['id']:02d}_{h}"
             spec["out_dir"] = str(out_dir)

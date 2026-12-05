@@ -7,3 +7,7 @@ edge-tts>=7.0
 imageio-ffmpeg>=0.4.9
 # Optional but installed by default: offline English voice (model downloaded separately, ~340 MB)
 kokoro-onnx>=0.4
+# AI VFX Studio agents (python -m studio.agents): OpenCV checks and grading, RAM/VRAM manager, offline Bangla/English voice
+opencv-python>=4.8
+psutil>=5.9
+piper-tts>=1.2

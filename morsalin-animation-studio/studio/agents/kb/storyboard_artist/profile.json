@@ -1,0 +1,56 @@
+{
+ "title": "Storyboard Artist",
+ "skills": [
+  "shot selection",
+  "shot variety control",
+  "9:16 composition",
+  "storyboard sheet layout",
+  "AI concept frames (ComfyUI)"
+ ],
+ "tools": [
+  "python",
+  "pillow",
+  "blender",
+  "comfyui"
+ ],
+ "workflows": {
+  "board": [
+   "choose cameras",
+   "fix repeats",
+   "draw sheet",
+   "optional concept frames",
+   "self-check"
+  ]
+ },
+ "tests": [
+  {
+   "name": "repeats",
+   "cameras": [
+    "closeup",
+    "closeup",
+    "closeup",
+    "two_shot",
+    "two_shot"
+   ]
+  }
+ ],
+ "params": {
+  "variety_strength": 1,
+  "concept_frames": true
+ },
+ "rules": [
+  {
+   "id": "variety",
+   "metric": "shot_variety",
+   "op": "<",
+   "value": 0.5,
+   "param": "variety_strength",
+   "step": 1,
+   "min": 1,
+   "max": 2,
+   "default": 1,
+   "note": "Shot variety was low ({value}): cameras may no longer repeat within {new} scenes."
+  }
+ ],
+ "technique": "shot_plan"
+}

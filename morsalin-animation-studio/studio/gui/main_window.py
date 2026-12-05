@@ -83,8 +83,9 @@ class MainWindow(QMainWindow):
         for d in DURATIONS:
             self.duration.addItem(f"{d} seconds", d)
         self.engine_v = QComboBox()
-        self.engine_v.addItem("Auto (Edge online, Kokoro offline)", "auto")
+        self.engine_v.addItem("Auto (Edge online, then Piper / Kokoro offline)", "auto")
         self.engine_v.addItem("Edge TTS (free, online, English + Bangla)", "edge")
+        self.engine_v.addItem("Piper (free, offline, English + Bangla)", "piper")
         self.engine_v.addItem("Kokoro (offline, English)", "kokoro")
         self.narrator = QComboBox()
         self.lang.currentIndexChanged.connect(self.fill_voices)
@@ -153,10 +154,12 @@ class MainWindow(QMainWindow):
         cur = self.project.get("narrator_voice", "")
         self.narrator.blockSignals(True)
         self.narrator.clear()
-        engines = ["edge"] if eng == "edge" or lang == "bn" else (["kokoro"] if eng == "kokoro" else ["edge", "kokoro"])
+        engines = {"edge": ["edge"], "piper": ["piper"], "kokoro": ["kokoro"], "auto": ["edge", "piper", "kokoro"]}[eng]
+        if lang == "bn":
+            engines = [e for e in engines if e != "kokoro"] or ["edge"]
         for e in engines:
-            for vid, label in VOICES[e][lang]:
-                self.narrator.addItem(f"{label}  [{'Edge' if e == 'edge' else 'Kokoro'}]", vid)
+            for vid, label in VOICES.get(e, {}).get(lang, []):
+                self.narrator.addItem(f"{label}  [{e.capitalize()}]", vid)
         i = self.narrator.findData(cur)
         self.narrator.setCurrentIndex(max(0, i))
         self.narrator.blockSignals(False)

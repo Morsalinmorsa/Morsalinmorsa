@@ -2,6 +2,7 @@
 
 Voices (all free):
   * Edge TTS (online, free): English + Bangla neural voices, gives exact word timings.
+  * Piper (offline, open-source ONNX voices, English + Bangla; models in models/piper).
   * Kokoro (offline, open-source ONNX model, English).
 Word timings: Edge word boundaries > Whisper alignment (if faster-whisper / openai-whisper is installed) > estimate.
 Lip-sync: per-frame mouth opening from the voice loudness envelope and mouth width from its brightness.
@@ -43,6 +44,16 @@ def whisper_backend():
         except ImportError:
             pass
     return None
+
+
+def voice_kind(voice):
+    """edge: en-US-AnaNeural | piper: en_US-lessac-medium | kokoro: af_heart."""
+    v = voice or ""
+    if re.match(r"^[a-z]{2,3}_[A-Z]{2}-", v):
+        return "piper"
+    if v.count("-") >= 2:
+        return "edge"
+    return "kokoro" if "_" in v else ""
 
 
 async def _edge(text, voice, rate, pitch, mp3_path):
@@ -163,7 +174,8 @@ def whisper_words(wav_path, language="en"):
     if be == "faster_whisper":
         from faster_whisper import WhisperModel
         if _WHISPER is None:
-            _WHISPER = WhisperModel(os.environ.get("MAS_WHISPER_MODEL", "small"), device="auto", compute_type="int8")
+            _WHISPER = WhisperModel(os.environ.get("MAS_WHISPER_MODEL", "small"), device=os.environ.get("MAS_WHISPER_DEVICE", "auto"),
+                                    compute_type=os.environ.get("MAS_WHISPER_COMPUTE", "int8"))
         segs, _ = _WHISPER.transcribe(str(wav_path), language=language, word_timestamps=True)
         return [{"w": w.word.strip(), "s": w.start, "e": w.end} for s in segs for w in (s.words or [])], None
     if be == "whisper":
@@ -192,18 +204,25 @@ def transcribe(audio_path, language="en"):
 
 
 # ------------------------------------------------------------------------------------ main entry
-def synth_line(text, voice_edge, voice_kokoro, engine, language, cache_dir, rate="+0%", pitch="+0Hz", speed=1.0, align="none"):
-    """Speak one line. Returns {"wav": path, "dur": seconds, "words": [...], "engine": used}. Cached on disk."""
+def synth_line(text, voice_edge, voice_kokoro, engine, language, cache_dir, rate="+0%", pitch="+0Hz", speed=1.0, align="none",
+               voice_piper=None):
+    """Speak one line. Returns {"wav": path, "dur": seconds, "words": [...], "engine": used}. Cached on disk.
+    engine: auto | edge | piper | kokoro. auto tries Edge (online), then Piper, then Kokoro (offline)."""
+    from ..integrations import piper_tts
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    order = {"edge": ["edge"], "kokoro": ["kokoro"], "auto": ["edge", "kokoro"]}[engine]
-    if language == "bn":
-        order = [e for e in order if e == "edge"] or ["edge"]
+    order = {"edge": ["edge"], "kokoro": ["kokoro"], "piper": ["piper"], "auto": ["edge", "piper", "kokoro"]}[engine]
+    if language == "bn":     # Kokoro has no Bangla; Edge and Piper (bn_BD) do
+        order = [e for e in order if e in ("edge", "piper")] or ["edge", "piper"]
+    voice_piper = voice_piper or piper_tts.DEFAULT_VOICES.get(language, "")
+    if engine == "auto":     # skip Piper quietly when its voice is not downloaded
+        order = [e for e in order if e != "piper" or piper_tts.available(language, voice_piper)]
     errors = []
-    if engine == "auto" and _EDGE_DOWN["down"] and language != "bn":
+    if engine == "auto" and _EDGE_DOWN["down"] and len(order) > 1:
         order = [e for e in order if e != "edge"]
     for eng in order:
-        key = stable_hash([text, eng, voice_edge if eng == "edge" else voice_kokoro, rate, pitch, speed, language, 2])
+        vname = {"edge": voice_edge, "kokoro": voice_kokoro, "piper": voice_piper}[eng]
+        key = stable_hash([text, eng, vname, rate, pitch, speed, language, 2])
         wav, meta = cache_dir / f"tts_{key}.wav", cache_dir / f"tts_{key}.json"
         if wav.exists() and meta.exists():
             return json.loads(meta.read_text(encoding="utf-8"))
@@ -212,12 +231,19 @@ def synth_line(text, voice_edge, voice_kokoro, engine, language, cache_dir, rate
                 if not edge_available():
                     raise RuntimeError("edge-tts is not installed")
                 audio, words = synth_edge(text, voice_edge, rate, pitch, out=wav)
+            elif eng == "piper":
+                if not piper_tts.available(language, voice_piper):
+                    raise RuntimeError(f"Piper voice {voice_piper} not found in models/piper "
+                                       f"(python -m studio.integrations.piper_tts --download {voice_piper})")
+                m = re.match(r"\s*([+-]?\d+)\s*%", str(rate))
+                rate_k = 1 + int(m.group(1)) / 100 if m else 1.0
+                audio, words = piper_tts.synth(text, voice_piper, length_scale=1.0 / max(0.5, speed * rate_k)), []
             else:
                 if not kokoro_available():
                     raise RuntimeError("Kokoro model files not found in models/kokoro")
                 audio, words = synth_kokoro(text, voice_kokoro, speed=speed)
         except Exception as ex:  # network down, voice missing...
-            if eng == "edge" and engine == "auto":
+            if eng == "edge" and engine == "auto" and len(order) > 1:
                 _EDGE_DOWN["down"] = True
             errors.append(f"{eng}: {type(ex).__name__}: {str(ex)[:160]}")
             continue
