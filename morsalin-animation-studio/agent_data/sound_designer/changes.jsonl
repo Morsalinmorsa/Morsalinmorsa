@@ -1,0 +1,18 @@
+{"time": "2026-12-05 11:28:20", "param": "music_volume", "value": 0.26, "reason": "voice_over_music_db=2.7 < 10"}
+{"time": "2026-12-05 11:32:09", "param": "music_volume", "value": "reset to default", "reason": "learned from a faulty voice/music measurement (fixed)"}
+{"time": "2026-12-05 11:33:55", "param": "music_volume", "value": 0.26, "reason": "voice_over_music_db=5.9 < 10"}
+{"time": "2026-12-05 11:35:43", "param": "duck_depth", "value": 0.75, "reason": "voice_over_music_db=7.5 < 10"}
+{"time": "2026-12-05 11:35:43", "param": "music_volume", "value": 0.22, "reason": "voice_over_music_db=7.5 < 10"}
+{"time": "2026-12-05 11:36:14", "param": "duck_depth", "value": 0.8, "reason": "voice_over_music_db=8.1 < 10"}
+{"time": "2026-12-05 11:36:14", "param": "music_volume", "value": 0.18, "reason": "voice_over_music_db=8.1 < 10"}
+{"time": "2026-12-05 11:36:30", "param": "duck_depth", "value": 0.85, "reason": "voice_over_music_db=8.6 < 10"}
+{"time": "2026-12-05 11:36:30", "param": "music_volume", "value": 0.14, "reason": "voice_over_music_db=8.6 < 10"}
+{"time": "2026-12-05 11:38:02", "param": "music_volume, duck_depth", "value": "reset to default", "reason": "learned against a measurement capped near 10 dB; voice/music is now measured on the mixer stems"}
+{"time": "2026-12-05 11:38:21", "param": "duck_depth", "value": 0.75, "reason": "voice_over_music_db=6.8 < 10"}
+{"time": "2026-12-05 11:38:21", "param": "music_volume", "value": 0.26, "reason": "voice_over_music_db=6.8 < 10"}
+{"time": "2026-12-05 11:38:37", "param": "duck_depth", "value": 0.8, "reason": "voice_over_music_db=7.5 < 10"}
+{"time": "2026-12-05 11:38:38", "param": "music_volume", "value": 0.22, "reason": "voice_over_music_db=7.5 < 10"}
+{"time": "2026-12-05 11:39:55", "param": "all", "value": "reset to default", "reason": "new ambience_level setting"}
+{"time": "2026-12-05 11:40:15", "param": "duck_depth", "value": 0.75, "reason": "voice_over_music_db=8.7 < 10"}
+{"time": "2026-12-05 11:40:15", "param": "ambience_level", "value": 0.5, "reason": "voice_over_music_db=8.7 < 10"}
+{"time": "2026-12-05 11:40:15", "param": "music_volume", "value": 0.26, "reason": "voice_over_music_db=8.7 < 10"}

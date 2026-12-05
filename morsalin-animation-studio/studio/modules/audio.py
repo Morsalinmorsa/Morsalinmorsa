@@ -245,8 +245,9 @@ def ambience(seconds, time_of_day, rng):
     return tr.y[:int(seconds * SR)]
 
 
-def mix(total, narration, events, transitions, music_mood, music_file, music_volume, time_of_day, seed, out_path):
-    """narration: [(global start, wav path)], events: [{t, kind, run}], transitions: [t]."""
+def mix(total, narration, events, transitions, music_mood, music_file, music_volume, time_of_day, seed, out_path, duck=0.55, sfx_gain=0.55, amb_gain=1.0):
+    """narration: [(global start, wav path)], events: [{t, kind, run}], transitions: [t].
+    duck: how far music drops under the voice (0.55 = about -7 dB); sfx_gain / amb_gain: effects and ambience levels, also lowered under speech when duck > 0.55."""
     rng = np.random.default_rng(seed)
     n = int(total * SR)
     voice = Track(total)
@@ -271,7 +272,7 @@ def mix(total, narration, events, transitions, music_mood, music_file, music_vol
     gate = np.convolve(gate, np.ones(int(0.35 * SR)) / int(0.35 * SR), "same")
     t = np.arange(n) / SR
     fade = np.clip(t / 1.0, 0, 1) * np.clip((total - t) / 2.0, 0, 1)
-    music = mus * music_volume * (1 - 0.55 * np.clip(gate, 0, 1)) * fade
+    music = mus * music_volume * (1 - duck * np.clip(gate, 0, 1)) * fade
     fx = Track(total)
     for e in events:
         s = sfx_for_event(e["kind"], rng, e.get("run", 0.0))
@@ -279,12 +280,18 @@ def mix(total, narration, events, transitions, music_mood, music_file, music_vol
             fx.add(e["t"], s, 0.6 if e["kind"] == "step" else 1.0)
     for tt in transitions:
         fx.add(tt - 0.2, sfx_for_event("transition", rng), 0.8)
-    amb = ambience(total, time_of_day, rng)
+    amb = ambience(total, time_of_day, rng) * amb_gain
     vn = v / (np.abs(v).max() + 1e-9) * 0.9 if np.abs(v).max() > 0 else v
-    out = vn + music + 0.55 * fx.y[:n] + amb
+    under = 1 - max(0.0, duck - 0.55) * np.clip(gate, 0, 1)      # deeper ducking also lowers effects and ambience under speech
+    out = vn + music + (sfx_gain * fx.y[:n] + amb) * under
     out = np.tanh(out * 1.1) / np.tanh(1.1)        # soft limiter
     out *= min(1.0, 0.98 / (np.abs(out).max() + 1e-9))   # never clip
     stereo = np.stack([out, np.roll(out, 0)], 1)
     stereo[:, 1] = out * 0.98 + 0.02 * np.roll(music, int(0.012 * SR))
     sf.write(str(out_path), stereo.astype(np.float32), SR)
-    return {"peak": float(np.abs(out).max()), "voice_peak": float(np.abs(vn).max() if len(vn) else 0)}
+    stats = {"peak": float(np.abs(out).max()), "voice_peak": float(np.abs(vn).max() if len(vn) else 0)}
+    speech = gate > 0.5                       # voice vs everything else while someone speaks, measured on the stems
+    if speech.sum() > SR * 0.3:
+        bg = (music + (sfx_gain * fx.y[:n] + amb) * under)[speech]
+        stats["voice_over_bg_db"] = round(float(20 * np.log10(np.sqrt(np.mean(vn[speech] ** 2)) / (np.sqrt(np.mean(bg ** 2)) + 1e-9))), 1)
+    return stats

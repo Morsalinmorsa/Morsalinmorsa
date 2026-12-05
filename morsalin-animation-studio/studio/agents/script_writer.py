@@ -38,13 +38,13 @@ class ScriptWriter(Agent):
     title = "Script Writer"
 
     @staticmethod
-    def fit(lines, duration, language):
+    def fit(lines, duration, language, slack=1.1):
         """Drop optional lines until the story can be spoken in the duration (min 3 lines: problem/help, dialogue, lesson).
         Plain narration goes first (longest first); the problem line, the first dialogue line and the lesson line are kept longest."""
         wps = story.WPS.get(language, 2.4)
         need = lambda ls: sum(story.word_count(l) for l in ls) / wps + 0.75 * len(ls) + 2.4
         lines = list(lines)
-        while len(lines) > 3 and need(lines) > duration * 1.1:
+        while len(lines) > 3 and need(lines) > duration * slack:
             first_dialogue = next((i for i, l in enumerate(lines) if story.DIALOGUE.match(l)), -1)
             cand = [i for i in range(len(lines) - 1) if i != first_dialogue]
             # drop first: plain narration, then the problem line ("tripped", "fell"...), then other dialogue; longest first
@@ -55,7 +55,7 @@ class ScriptWriter(Agent):
     def write(self, text, mode, hero, friend, env, duration, language, seed):
         if mode == "idea" or not text.strip():
             text = story.write_story(text or "a kind child helps a friend", hero, friend, env, duration, language, seed)
-            text = "\n".join(self.fit([l for l in text.splitlines() if l.strip()], duration, language))
+            text = "\n".join(self.fit([l for l in text.splitlines() if l.strip()], duration, language, float(self.param("fit_slack", 1.1))))
         if self.param("split_long_lines", True):
             maxw = int(self.param("max_words_per_scene", 18))
             lines = []
@@ -112,6 +112,8 @@ class ScriptWriter(Agent):
             purity = 1.0
         m = {"scenes": len(scenes), "words": words, "words_per_second": round(wps, 2), "max_words_line": maxw,
              "est_seconds": round(est, 1), "target_seconds": dur, "lesson": lesson, "dialogue": has_dialogue, "language_purity": round(purity, 3)}
+        if p["story_mode"] == "idea":       # only stories the agent wrote itself teach it to fit tighter; a user's script is not cut
+            m["idea_words_per_second"] = m["words_per_second"]
         issues, sug = [], []
         if wps > 2.9:
             issues.append(f"Too many words for {dur:.0f}s ({wps:.2f} words/s)")

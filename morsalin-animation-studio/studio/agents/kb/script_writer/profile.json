@@ -47,20 +47,21 @@
  ],
  "params": {
   "max_words_per_scene": 18,
-  "split_long_lines": true
+  "split_long_lines": true,
+  "fit_slack": 1.1
  },
  "rules": [
   {
    "id": "rate",
-   "metric": "words_per_second",
+   "metric": "idea_words_per_second",
    "op": ">",
    "value": 2.9,
-   "param": "max_words_per_scene",
-   "step": -2,
-   "min": 10,
-   "max": 24,
-   "default": 18,
-   "note": "Lines were too fast to speak ({value} words/s): scene lines now max {new} words (was {old})."
+   "param": "fit_slack",
+   "step": -0.05,
+   "min": 0.85,
+   "max": 1.2,
+   "default": 1.1,
+   "note": "A story I wrote was too fast to speak ({value} words/s): I now fit stories to {new}x the duration (was {old}x)."
   }
  ],
  "technique": "beat_sheet"

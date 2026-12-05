@@ -165,10 +165,24 @@ def align_to_script(script_words, heard):
 
 
 _WHISPER = None
+_WHISPER_ERR = None     # a model that failed to load (e.g. no internet for the first download) is not retried for every line
 
 
 def whisper_words(wav_path, language="en"):
     """Word timestamps from Whisper (faster-whisper preferred)."""
+    global _WHISPER, _WHISPER_ERR
+    if _WHISPER_ERR:
+        raise RuntimeError(_WHISPER_ERR)
+    try:
+        return _whisper_words(wav_path, language)
+    except Exception as ex:
+        if _WHISPER is None:
+            _WHISPER_ERR = f"Whisper model could not be loaded: {str(ex)[:160]}"
+            raise RuntimeError(_WHISPER_ERR) from ex
+        raise
+
+
+def _whisper_words(wav_path, language):
     global _WHISPER
     be = whisper_backend()
     if be == "faster_whisper":

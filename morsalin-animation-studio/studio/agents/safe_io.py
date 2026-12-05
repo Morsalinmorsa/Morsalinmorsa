@@ -80,8 +80,13 @@ def write_text(path, text, root=None):
     return write_bytes(path, text.encode("utf-8"), root)
 
 
+def _plain(o):
+    """numpy numbers and bools -> plain Python, anything else -> text."""
+    return o.item() if hasattr(o, "item") else str(o)
+
+
 def write_json(path, obj, root=None, indent=1):
-    return write_text(path, json.dumps(obj, indent=indent, ensure_ascii=False), root)
+    return write_text(path, json.dumps(obj, indent=indent, ensure_ascii=False, default=_plain), root)
 
 
 def place_file(src, dst, root=None, move=False):

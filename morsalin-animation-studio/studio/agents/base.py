@@ -110,7 +110,7 @@ class Agent:
     def _append_jsonl(self, name, rec):
         rec = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), **rec}
         with open(self.data / name, "a", encoding="utf-8") as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            f.write(json.dumps(rec, ensure_ascii=False, default=safe_io._plain) + "\n")
 
     def record_technique(self, name, params, score, project=""):
         self._append_jsonl("techniques.jsonl", {"technique": name, "params": params, "score": score, "project": project})

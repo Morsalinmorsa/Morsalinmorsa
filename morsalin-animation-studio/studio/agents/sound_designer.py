@@ -23,7 +23,8 @@ class SoundDesigner(Agent):
 
         def mix(path, narration):
             return audio.mix(plan["total"], narration, plan["events"], plan["transitions"], p["music_mood"], p.get("music_file", ""),
-                             mv, env_time, p["seed"], path)
+                             mv, env_time, p["seed"], path,
+                             duck=float(self.param("duck_depth", 0.7)), amb_gain=float(self.param("ambience_level", 0.6)))
 
         def no_music(_):
             self.log("Music file could not be used: using the studio's generated music instead.")
@@ -31,7 +32,7 @@ class SoundDesigner(Agent):
             return mix(out, plan["narration"])
 
         stats = self.attempt("mix soundtrack", lambda: mix(out, plan["narration"]), [("generated music", no_music)], project=p)
-        ctx.data.update(wav=str(out), audio_stats=stats, music_volume_used=mv)
+        ctx.data.update(wav=str(out), audio_stats=stats, music_volume_used=mv, duck_used=self.param("duck_depth", 0.7), ambience_used=self.param("ambience_level", 0.6))
         self.remember(p, music_volume=mv, mood=p["music_mood"], sfx_events=len(plan["events"]), whooshes=len(plan["transitions"]))
         return out
 
@@ -58,12 +59,21 @@ class SoundDesigner(Agent):
         env = np.convolve(np.abs(voice), np.ones(int(0.05 * SR)) / int(0.05 * SR), "same")
         mask = env > 0.02                                   # samples where someone is speaking
         m = {"peak": round(float(np.abs(full).max()), 3), "sfx_events": len(plan["events"]), "whooshes": len(plan["transitions"]),
-             "music_volume": ctx.data.get("music_volume_used")}
+             "music_volume": ctx.data.get("music_volume_used"), "duck_depth": ctx.data.get("duck_used"), "ambience_level": ctx.data.get("ambience_used")}
         parts = [(100 if m["peak"] <= 1.0 else 0, 2), (min(100, 40 + 6 * m["sfx_events"]), 1)]
         issues = []
-        if mask.sum() > SR * 0.5:
-            rest = full[mask] - voice[mask]                 # music + effects + ambience under the voice (limiter error included)
-            v_rms = float(np.sqrt(np.mean(voice[mask] ** 2)) + 1e-9)
+        stem_db = (ctx.data.get("audio_stats") or {}).get("voice_over_bg_db")
+        if stem_db is not None:                             # exact: the mixer measured its own stems before the limiter
+            m["voice_over_music_db"] = stem_db
+            m["measured"] = "stems"
+            parts.append((band(stem_db, 10, 30, 2, 45), 4))
+            if stem_db < 10:
+                issues.append(f"Voice only {stem_db} dB above music/effects")
+        elif mask.sum() > SR * 0.5:                         # an old mix without stem levels: estimate from the final file
+            fv, vv = full[mask], voice[mask]
+            g = float(np.dot(fv, vv) / (np.dot(vv, vv) + 1e-12))   # the voice's real gain in the mix (the soft limiter changes it)
+            rest = fv - g * vv                              # music + effects + ambience under the voice
+            v_rms = float(abs(g) * np.sqrt(np.mean(vv ** 2)) + 1e-9)
             b_rms = float(np.sqrt(np.mean(rest ** 2)) + 1e-9)
             m["voice_over_music_db"] = round(20 * np.log10(v_rms / b_rms), 1)
             parts.append((band(m["voice_over_music_db"], 10, 30, 2, 45), 4))

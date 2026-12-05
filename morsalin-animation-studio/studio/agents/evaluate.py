@@ -106,12 +106,21 @@ def t_voice_artist(crew, log):
         try:
             nv = "bn-BD-NabanitaNeural" if t["language"] == "bn" else "en-US-AnaNeural"
             info = narration.synth_line(t["text"], nv, "af_nicole", "auto", t["language"], cache)
-            heard, _ = narration.whisper_words(info["wav"], t["language"])
-            w = wer(t["text"], " ".join(x["w"] for x in heard or []))
             a, _ = sf.read(info["wav"])
-            m = {"test": t["name"], "engine": info["engine"], "wer": round(w, 3), "dur": info["dur"], "peak": round(float(np.abs(a).max()), 3)}
-            out.append(Score(ag.id, weighted([(band(w, 0, 0.12, 0, 0.6), 4), (100 if m["peak"] < 0.999 else 30, 1)]), m,
-                             [f"Whisper WER {w:.0%}"] if w > 0.25 else [], []))
+            m = {"test": t["name"], "engine": info["engine"], "dur": info["dur"], "peak": round(float(np.abs(a).max()), 3),
+                 "rate": round(len(t["text"].split()) / max(0.3, info["dur"]), 2)}
+            rate_s = band(m["rate"], 1.4, 3.3, 0.6, 4.5) if t["language"] == "en" else band(m["rate"], 1.1, 3.0, 0.5, 4.2)
+            try:
+                heard, _ = narration.whisper_words(info["wav"], t["language"])
+                w = wer(t["text"], " ".join(x["w"] for x in heard or []))
+                m["wer"] = round(w, 3)
+                out.append(Score(ag.id, weighted([(band(w, 0, 0.12, 0, 0.6), 4), (rate_s, 1), (100 if m["peak"] < 0.999 else 30, 1)]), m,
+                                 [f"Whisper WER {w:.0%}"] if w > 0.25 else [], []))
+            except Exception as ex:      # no Whisper model: judge level and speed only, and say the words were not checked
+                m["whisper"] = str(ex)[:120]
+                out.append(Score(ag.id, weighted([(rate_s, 2), (100 if m["peak"] < 0.999 else 30, 1)]), m,
+                                 ["Words not checked: Whisper model not available"],
+                                 ["Download the Whisper model once with internet (it is cached after the first run)."]))
         except Exception as ex:
             out.append(Score(ag.id, 0, {"test": t["name"]}, [f"FAIL {type(ex).__name__}: {str(ex)[:220]}"],
                              ["Bangla needs Edge TTS (internet) or the Piper Bangla voice: "
@@ -286,6 +295,7 @@ def t_video_editor(crew, log):
         sf.write(str(wav), (0.1 * np.sin(np.arange(96000) * 2 * np.pi * 220 / 48000)).astype(np.float32), 48000)
 
         class C:
+            quality = "draft"
             data = {"plan": plan}
             def save_plan(self, p): pass
             def save_json(self, n, o): pass

@@ -1,1 +1,0 @@
-- Lines were too fast to speak (3.0 words/s): scene lines now max 14 words (was 16). <!-- rule:rate -->
