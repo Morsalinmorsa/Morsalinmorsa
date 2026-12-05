@@ -2,3 +2,4 @@
 {"time": "2026-12-05 11:54:13", "technique": "full_qc", "params": {"pass_score": 75, "whisper_check": true}, "score": 90.0, "project": "Tara and Dadu: A Story of Kindness"}
 {"time": "2026-12-05 11:56:39", "technique": "full_qc", "params": {"pass_score": 75, "whisper_check": true}, "score": 90.0, "project": "Tara and Dadu: A Story of Kindness"}
 {"time": "2026-12-05 12:29:00", "technique": "full_qc", "params": {"pass_score": 75, "whisper_check": true}, "score": 97.4, "project": "তারা আর নানু: ধৈর্যের গল্প"}
+{"time": "2026-12-05 12:32:17", "technique": "full_qc", "params": {"pass_score": 75, "whisper_check": true}, "score": 100, "project": "evaluation"}

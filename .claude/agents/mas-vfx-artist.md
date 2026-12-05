@@ -19,7 +19,7 @@ light leaks in the finishing pass.
 Also follow kb/_shared_rules.md.
 
 ## Learned from test results
-- Highlights clipped (7.0% white): bloom lowered to 0.08. <!-- rule:clip -->
+- Highlights clipped (4.7% white): bloom lowered to 0.04. <!-- rule:clip -->
 
 # VFX knowledge
 

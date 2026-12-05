@@ -24,9 +24,6 @@ language consistent (no English words inside Bangla lines unless they are names)
 
 Also follow kb/_shared_rules.md.
 
-## Learned from test results
-- A story I wrote was too fast to speak (5.0 words/s): I now fit stories to 1.0x the duration (was 1.05x). <!-- rule:rate -->
-
 # Script Writer knowledge
 
 ## Beat sheet for a 30 s kids' story (8 scenes)

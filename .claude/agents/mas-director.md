@@ -34,7 +34,7 @@ specialists. You never do their craft yourself; you brief them, check their scor
 Also follow kb/_shared_rules.md.
 
 ## Learned from test results
-- 8 stage(s) failed in the last run: allow up to 2 redo attempts per agent (was 1). <!-- rule:retries -->
+- 1 stage(s) failed in the last run: allow up to 3 redo attempts per agent (was 2). <!-- rule:retries -->
 
 # Director knowledge
 

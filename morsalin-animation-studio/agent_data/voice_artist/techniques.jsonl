@@ -2,3 +2,4 @@
 {"time": "2026-12-05 11:49:30", "technique": "edge_then_offline", "params": {"speed": 1.0, "verify_with_whisper": true}, "score": 95.4, "project": "Tara and Dadu: A Story of Kindness"}
 {"time": "2026-12-05 11:54:12", "technique": "edge_then_offline", "params": {"speed": 1.0, "verify_with_whisper": true}, "score": 95.4, "project": "Tara and Dadu: A Story of Kindness"}
 {"time": "2026-12-05 11:56:39", "technique": "edge_then_offline", "params": {"speed": 1.0, "verify_with_whisper": true}, "score": 95.4, "project": "Tara and Dadu: A Story of Kindness"}
+{"time": "2026-12-05 12:32:14", "technique": "edge_then_offline", "params": {"speed": 1.0, "verify_with_whisper": true}, "score": 100.0, "project": "evaluation"}
