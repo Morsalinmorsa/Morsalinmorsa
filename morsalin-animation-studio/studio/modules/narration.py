@@ -182,14 +182,37 @@ def whisper_words(wav_path, language="en"):
         raise
 
 
+def _load_faster_whisper(WhisperModel, download_timeout=None):
+    """Load from the local cache first; a first-time download gets a time limit, so a blocked network cannot hang a render."""
+    name = os.environ.get("MAS_WHISPER_MODEL", "small")
+    kw = dict(device=os.environ.get("MAS_WHISPER_DEVICE", "auto"), compute_type=os.environ.get("MAS_WHISPER_COMPUTE", "int8"))
+    try:
+        return WhisperModel(name, local_files_only=True, **kw)
+    except Exception:
+        pass
+    import threading
+    box = {}
+
+    def load():
+        try:
+            box["m"] = WhisperModel(name, **kw)
+        except Exception as ex:
+            box["e"] = ex
+    t = threading.Thread(target=load, daemon=True)
+    t.start()
+    t.join(download_timeout or float(os.environ.get("MAS_WHISPER_DOWNLOAD_TIMEOUT", "180")))
+    if "m" in box:
+        return box["m"]
+    raise RuntimeError(f"Whisper model '{name}' could not be downloaded: " + (str(box["e"])[:160] if "e" in box else "no answer within the time limit"))
+
+
 def _whisper_words(wav_path, language):
     global _WHISPER
     be = whisper_backend()
     if be == "faster_whisper":
         from faster_whisper import WhisperModel
         if _WHISPER is None:
-            _WHISPER = WhisperModel(os.environ.get("MAS_WHISPER_MODEL", "small"), device=os.environ.get("MAS_WHISPER_DEVICE", "auto"),
-                                    compute_type=os.environ.get("MAS_WHISPER_COMPUTE", "int8"))
+            _WHISPER = _load_faster_whisper(WhisperModel)
         segs, _ = _WHISPER.transcribe(str(wav_path), language=language, word_timestamps=True)
         return [{"w": w.word.strip(), "s": w.start, "e": w.end} for s in segs for w in (s.words or [])], None
     if be == "whisper":

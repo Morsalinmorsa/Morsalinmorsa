@@ -256,3 +256,23 @@ def test_2d_style_in_source():
     from studio import BLENDER_SCRIPT
     src = BLENDER_SCRIPT.read_text(encoding="utf-8")
     assert 'STYLE2D = SPEC.get("style", "3d") == "2d"' in src and 'cd.type = "ORTHO"' in src
+
+
+def test_resume_reloads_assets_for_later_stages(monkeypatch):
+    """A resumed run skips finished stages but must still give CGI/VFX the layout and character recipes."""
+    from studio.agents import director as dmod
+    from studio.agents.cgi_artist import CGIArtist
+    from studio.agents.evaluate import TestEnv
+    monkeypatch.setattr(CGIArtist, "character_sheet", lambda self, ctx: None)        # no Blender in fast tests
+    env = TestEnv("resume", story_text='Tara walked to the fair.\nDadu: "Thank you, Tara!"\nTara learned to be kind.',
+                  story_mode="script", duration=12, voice_engine="kokoro")
+    try:
+        monkeypatch.setattr(dmod, "STAGES", ["idea", "script", "storyboard", "assets"])
+        dmod.Director(lambda m: None).make(env.p, quality="draft")
+        monkeypatch.setattr(dmod, "STAGES", ["idea", "script", "storyboard", "assets", "voice", "animation", "cgi", "vfx"])
+        rep = dmod.Director(lambda m: None).make(env.p, quality="draft")          # a new Director = a new process resuming
+        st = json.loads((env.p.folder / "agents" / "state.json").read_text())["stages"]
+        assert not rep["failed_stages"], rep["failed_stages"]
+        assert st["cgi@draft"]["done"] and st["vfx@draft"]["done"]
+    finally:
+        env.close()

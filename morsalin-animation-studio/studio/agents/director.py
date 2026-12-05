@@ -125,7 +125,8 @@ class Director(Agent):
         for st in STAGES:
             if ctx.cancel.is_set():
                 break
-            if st not in QUALITY_STAGES and ctx.done(st) and (st != "script" or p["scenes"]):
+            # "assets" always runs: it is cheap (cached sheet) and loads the layout and character recipes later stages need
+            if st not in QUALITY_STAGES and st != "assets" and ctx.done(st) and (st != "script" or p["scenes"]):
                 self.log(f"Stage '{st}' already done (checkpoint).")
                 if st == "script":
                     ctx.data["scenes"] = p["scenes"]
