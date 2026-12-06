@@ -21,6 +21,7 @@ from edit import SR, tone, noise, put, reverb
 from funk_15s import fft_filter, clap, hat, note
 
 HERE = Path(__file__).resolve().parent
+VOICE = False                     # deep voice lines on/off (music only when False)
 rng = np.random.default_rng(31)
 BPM = 128
 B = 60 / BPM                      # one beat
@@ -227,10 +228,11 @@ def soundtrack():
     put(fx, at(38.75), tone(42, 2.6, 0.8, 1.0, sweep=0.4))
     put(fx, at(38.75), clap(1.2))
     # deep voice
-    for name, h in zip("rtx", RTX_HITS):
-        put(vox, h + 0.05, deep_voice(name, -7))
-    put(vox, at(18.5), deep_voice("letsgo", -6))
-    put(vox, at(36) - 0.05, deep_voice("welcome", -5))
+    if VOICE:
+        for name, h in zip("rtx", RTX_HITS):
+            put(vox, h + 0.05, deep_voice(name, -7))
+        put(vox, at(18.5), deep_voice("letsgo", -6))
+        put(vox, at(36) - 0.05, deep_voice("welcome", -5))
     # duck the music under the voice
     env = np.convolve(np.abs(vox), np.ones(2400) / 2400, "same")
     duck = 1 - 0.45 * np.clip(env / (env.max() + 1e-9) * 3, 0, 1)
