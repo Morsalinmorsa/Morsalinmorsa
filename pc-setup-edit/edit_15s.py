@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 rng = np.random.default_rng(11)
 TOTAL = 15.0
 BEAT = 0.6
+DROP_START = 8.4
 
 # name, file prefix, source in-point, output start, output end, speed
 SHOTS = [
@@ -151,7 +152,7 @@ def transition(frame, t, k, local, remain):
         n = 5 - int(remain / f)
         frame = zoom(frame, 1 + 0.06 * n, blur=0.03 * n)
     if name.startswith("d_"):                                           # the drop: pulse on every half beat
-        ph = ((t - 8.4) % (BEAT / 2)) / (BEAT / 2)
+        ph = ((t - DROP_START) % (BEAT / 2)) / (BEAT / 2)
         pulse = np.exp(-ph * 5)
         frame = zoom(frame, 1.0 + 0.06 * pulse)
         if pulse > 0.6:
