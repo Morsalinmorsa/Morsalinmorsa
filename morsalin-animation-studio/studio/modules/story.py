@@ -126,6 +126,9 @@ WORRY = ("worried", "sorry", "afraid", "scared", "why did i", "maybe he", "maybe
 
 def expressions(action, text, role):
     low = text.lower()
+    if role in ("hero", "friend") and any(w in low for w in ("do not be sad", "don't be sad", "do not worry", "don't worry", "মন খারাপ কোরো না")):
+        # comforting someone: the speaker is warm and steady, the listener is still sad
+        return ("determined", "sad") if role == "hero" else ("sad", "determined")
     if role in ("hero", "friend") and any(w in low for w in WORRY) and "love" not in low:
         return ("worried", "neutral") if role == "hero" else ("neutral", "worried")
     if role in ("hero", "friend") and any(w in low for w in ANGRY):

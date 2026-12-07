@@ -155,3 +155,10 @@ def test_presets_and_old_projects(tmp_path):
     (tmp_path / "project.json").write_text(json.dumps({"title": "old"}), encoding="utf-8")
     old = Project.load(tmp_path)
     assert old["emotion_voice"] is False and old["three_point"] is False   # old projects keep their render cache
+
+
+def test_comforting_line_and_ram_guard():
+    assert story.expressions("talk", "Do not be sad. I will share mine with you.", "friend") == ("sad", "determined")
+    from studio.modules import render
+    assert render.safe_parallel(1) == 1
+    assert render.safe_parallel(64, gb_per_job=1e9) == 1     # never zero, never more than memory allows

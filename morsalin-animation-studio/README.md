@@ -84,7 +84,14 @@ python -m studio.cli idea "সত্যি বন্ধু" "বিড়াল�
 python -m studio.cli render projects\arifs_picnic                       :: final 1080p
 python -m studio.cli render projects\arifs_picnic --quality draft       :: quick animatic first
 python -m studio.cli storyboard projects\arifs_picnic --stills
+:: one command, story in -> MP4 out (preview first, then final 1080p, deep cinematic narrator)
+python -m studio.cli produce stories\morsy_sky_village_demo.txt --hero sky --friend morsy --narrator-style deep --preview-first
 ```
+
+New in the upgrade (see `docs/UPGRADE.md` and `docs/AUDIT.md`): automatic shot director (over-the-shoulder,
+medium, dolly-in), three-point character lighting, night / golden hour, rain / snow / fog, park and town
+scenes, emotion-aware voices, continuity checks, automatic re-render of broken frames, a per-scene production
+timeline, landscape and high-quality presets.
 
 `make_demo.bat` renders the demo without opening the window.
 
