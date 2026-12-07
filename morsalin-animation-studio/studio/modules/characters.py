@@ -49,6 +49,8 @@ def build_recipe(spec):
            "mouth": [0.25, 0.02, 0.03], "dark": [0.03, 0.02, 0.02], "cheek": [1.0, 0.35, 0.42], "white": [1, 1, 1],
            "pants": hex_to_linear(c["pants"]), "shoe": [0.06, 0.04, 0.035]}
     if sp == "human":
+        if c.get("style") == "blocky":
+            return _blocky(c, col)
         return _toon(c, col) if c.get("style") == "toon" else _human(c, col)
     P = []   # pivots: name, parent, loc
 
@@ -319,3 +321,80 @@ def _toon(c, col):
         part("scarftail", "body", "sphere", (0.05, -0.12, 0.58), (0.035, 0.02, 0.12), "acc", rot=(0, -15, 0))
     return {"name": c["name"], "scale": c["height"], "pivots": P, "parts": parts,
             "colors": col, "outline": 0.022 * c["outline"]}
+
+
+def _blocky(c, col):
+    """Blocky game-avatar person: rounded box head with a flat drawn face, box torso, block arms and legs."""
+    hs = c["hair_style"]
+    col = dict(col, skin=hex_to_linear(c.get("skin", "#F2C9A0")), hair=col["accent"], shirt=col["body"],
+               cheek=[1.0, 0.45, 0.5], mouth=[0.25, 0.03, 0.04], shoe=hex_to_linear(c.get("shoe", "#2B2B2B")),
+               panel=hex_to_linear(c.get("panel", "#FFFFFF")), legs=hex_to_linear(c.get("legs", c["pants"])))
+    HZ, HC = 0.84, 0.15
+    P = []
+
+    def pv(name, parent, loc):
+        P.append({"name": name, "parent": parent, "loc": list(loc)})
+    pv("root", None, (0, 0, 0))
+    pv("body", "root", (0, 0, 0))
+    pv("head", "body", (0, 0, HZ))
+    for s, side in ((-1, "L"), (1, "R")):
+        pv(f"hip_{side}", "body", (s * 0.075, 0, 0.42))
+        pv(f"shoulder_{side}", "body", (s * 0.225, 0, 0.78))
+        pv(f"eye_{side}", "head", (s * 0.05, -0.128, HC + 0.03))
+        pv(f"pupil_{side}", f"eye_{side}", (0, -0.002, 0))
+        pv(f"brow_{side}", "head", (s * 0.055, -0.128, HC + 0.085))
+        pv(f"ear_{side}", "head", (s * 0.15, 0.0, HC))
+    pv("mouth", "head", (0, -0.13, HC - 0.05))
+    pv("tail", "body", (0, 0.1, 0.5))
+    parts = []
+
+    def part(name, parent, shape, loc, scale, color, rot=(0, 0, 0), outline=0.0, emit=False):
+        parts.append({"name": name, "parent": parent, "shape": shape, "loc": list(loc), "scale": list(scale),
+                      "rot": list(rot), "color": color, "outline": outline, "emit": emit})
+    girl = c.get("noun") in ("girl", "woman", "grandma", "mother")
+    part("torso", "body", "rbox", (0, 0, 0.62), (0.155, 0.085, 0.2), "shirt")
+    if c.get("panel"):
+        part("panel", "body", "rbox", (0, -0.08, 0.63), (0.055, 0.012, 0.18), "panel")
+    if girl:
+        part("skirt", "body", "rbox", (0, 0, 0.43), (0.175, 0.1, 0.07), "shirt")
+    else:
+        part("belt", "body", "rbox", (0, 0, 0.43), (0.157, 0.087, 0.03), "legs")
+    part("skull", "head", "rbox", (0, 0, HC), (0.125, 0.12, 0.13), "skin")
+    part("cheek_L", "head", "sphere", (-0.075, -0.121, HC - 0.03), (0.022, 0.004, 0.012), "cheek")
+    part("cheek_R", "head", "sphere", (0.075, -0.121, HC - 0.03), (0.022, 0.004, 0.012), "cheek")
+    for side in ("L", "R"):
+        part(f"pupilball_{side}", f"pupil_{side}", "sphere", (0, 0, 0), (0.016, 0.005, 0.026), "pupil", emit=True)
+        part(f"shine_{side}", f"pupil_{side}", "sphere", (0.005, -0.004, 0.009), (0.005, 0.002, 0.006), "white", emit=True)
+        part(f"browbar_{side}", f"brow_{side}", "rbox", (0, 0, 0), (0.025, 0.004, 0.006), "hair")
+        # block arm: sleeve on top, skin below; block leg with a shoe
+        part(f"sleeve_{side}", f"shoulder_{side}", "rbox", (0, 0, -0.1), (0.068, 0.078, 0.11), "shirt")
+        part(f"arm_{side}", f"shoulder_{side}", "rbox", (0, 0, -0.26), (0.062, 0.072, 0.075), "skin")
+        part(f"hand_{side}", f"shoulder_{side}", "rbox", (0, 0, -0.33), (0.058, 0.068, 0.03), "skin")
+        part(f"leg_{side}", f"hip_{side}", "rbox", (0, 0, -0.17), (0.072, 0.08, 0.18), "legs")
+        part(f"foot_{side}", f"hip_{side}", "rbox", (0, -0.012, -0.38), (0.076, 0.09, 0.04), "shoe")
+    part("mouthopen", "mouth", "sphere", (0, 0.002, -0.006), (0.028, 0.006, 0.02), "mouth", emit=True)
+    part("mouthline", "mouth", "smile", (0, -0.004, 0), (0.45, 1, 1), "dark")
+    T = HC + 0.13
+    if hs == "long":
+        part("hairtop", "head", "rbox", (0, 0.01, T + 0.01), (0.135, 0.13, 0.035), "hair")
+        part("fringe", "head", "rbox", (0.02, -0.115, T - 0.025), (0.12, 0.02, 0.03), "hair", rot=(0, -6, 0))
+        part("hairback", "head", "rbox", (0, 0.1, HC - 0.06), (0.135, 0.035, 0.2), "hair")
+        for s in (-1, 1):
+            part(f"hairside{s}", "head", "rbox", (s * 0.128, 0.03, HC - 0.03), (0.018, 0.1, 0.16), "hair")
+    elif hs != "bald":
+        part("hairtop", "head", "rbox", (0, 0.015, T + 0.01), (0.132, 0.128, 0.03), "hair")
+        part("hairback", "head", "rbox", (0, 0.09, HC + 0.03), (0.132, 0.04, 0.1), "hair")
+        part("fringe", "head", "rbox", (-0.03, -0.11, T - 0.02), (0.1, 0.025, 0.028), "hair", rot=(0, 10, 0))
+        if hs == "spiky":
+            for i, x in enumerate((-0.07, 0.0, 0.07)):
+                part(f"spike{i}", "head", "rbox", (x, -0.02, T + 0.055), (0.035, 0.05, 0.035), "hair", rot=(0, (i - 1) * 20, 0))
+    a = c["accessory"]
+    if a == "hat":
+        part("capdome", "head", "rbox", (0, 0.01, T + 0.02), (0.138, 0.133, 0.045), "acc")
+        part("cappeak", "head", "rbox", (0, -0.17, T - 0.0), (0.1, 0.06, 0.008), "acc", rot=(-6, 0, 0))
+    elif a == "bow":
+        part("bowL", "head", "rbox", (0.05, 0.0, T + 0.06), (0.04, 0.018, 0.028), "acc", rot=(0, 25, 0))
+        part("bowR", "head", "rbox", (0.13, 0.0, T + 0.03), (0.04, 0.018, 0.028), "acc", rot=(0, -25, 0))
+        part("bowK", "head", "rbox", (0.09, -0.005, T + 0.045), (0.016, 0.02, 0.016), "acc")
+    return {"name": c["name"], "scale": c["height"], "pivots": P, "parts": parts,
+            "colors": col, "outline": 0.0}

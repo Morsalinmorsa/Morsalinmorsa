@@ -286,9 +286,12 @@ def pbr(name, kind, c1, c2=None, rough=0.8, bump=0.2, scale=5.0, emit_strength=0
 COLL = bpy.context.scene.collection
 
 
+RBOX = set()          # ids of rounded boxes: keep their flat sides flat
+
+
 def mesh_obj(name, bm, mats, parent=None, loc=(0, 0, 0), rot=(0, 0, 0), smooth=True):
     me = bpy.data.meshes.new(name)
-    if smooth:
+    if smooth and id(bm) not in RBOX:
         for f in bm.faces:
             f.smooth = True
     bm.to_mesh(me)
@@ -315,6 +318,19 @@ def bm_shape(shape, scale=(1, 1, 1), seg=20):
         bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=1.0, radius2=1.0, depth=2.0)
     elif shape == "cube":
         bmesh.ops.create_cube(bm, size=2.0)
+    elif shape == "rbox":                     # rounded box (blocky avatars): bevel after scaling, flat faces stay flat
+        bmesh.ops.create_cube(bm, size=2.0)
+        for v in bm.verts:
+            v.co = Vector((v.co.x * scale[0], v.co.y * scale[1], v.co.z * scale[2]))
+        n0 = len(bm.faces)
+        old = set(bm.faces)
+        bmesh.ops.bevel(bm, geom=list(bm.edges) + list(bm.verts), offset=0.28 * min(scale), segments=4, affect="EDGES",
+                        profile=0.5)
+        for f in bm.faces:
+            f.smooth = f not in old
+        bm.normal_update()
+        RBOX.add(id(bm))
+        return bm
     elif shape in ("torus", "ring"):
         maj, mn, us, vs = 1.0, (0.28 if shape == "torus" else 0.1), 24, 8
         verts = []
@@ -683,6 +699,7 @@ def build_character(tag, rc, tint):
             COLL.objects.link(ob)
             ob.parent = piv[p["parent"]]
             ob.location = p["loc"]
+            ob.scale = p["scale"]
             parts[p["name"]] = ob
             continue
         bm = bm_shape(p["shape"], p["scale"], 16)
