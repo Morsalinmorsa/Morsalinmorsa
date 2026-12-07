@@ -7,7 +7,8 @@ from .base import Agent, Score, weighted
 ALTERNATIVES = {"closeup": ["two_shot", "low_hero", "orbit"], "two_shot": ["orbit", "closeup", "low_wide"],
                 "track_side": ["track_front", "low_wide"], "track_front": ["track_side", "low_hero"],
                 "low_wide": ["establish", "two_shot"], "orbit": ["low_hero", "two_shot"], "low_hero": ["closeup", "orbit"],
-                "establish": ["crane_out", "low_wide"], "crane_out": ["establish", "orbit"]}
+                "establish": ["crane_out", "low_wide"], "crane_out": ["establish", "orbit"],
+                "medium": ["ots", "closeup", "two_shot"], "ots": ["medium", "closeup"], "dolly_in": ["closeup", "ots", "medium"]}
 
 
 def fix_repeats(cams, window=1):

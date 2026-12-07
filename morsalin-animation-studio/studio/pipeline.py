@@ -7,6 +7,7 @@ from .project import Project, QUALITY
 from .tools import find_blender, find_ffmpeg, stable_hash
 from .assets import slug
 from .modules import story, storyboard, characters, environments, animation, camera, narration, vfx, subtitles, audio, render, qa_export
+from .modules import continuity, frame_qa, production
 
 LEAD = 0.3            # pause before each line
 TAIL = 0.34           # extra frames rendered at the end of a scene for the transition into the next
@@ -16,6 +17,26 @@ MIN_DUR = {"walk": 2.8, "run": 2.4, "drop": 3.6, "notice": 2.4, "talk": 2.2, "he
 EXTRA_W = {"walk": 2, "run": 1, "help": 2, "celebrate": 2, "together": 2, "drop": 1}
 TRANSITION = {"walk": "fade", "run": "whip", "drop": "zoom", "notice": "cut", "talk": "cut", "help": "whip", "jump": "zoom",
               "celebrate": "flash", "together": "fade", "idle": "fade"}
+
+
+CLOSE_SHOTS = ("closeup", "ots", "medium", "dolly_in", "low_hero")
+
+
+def lighting_for(sc, layout, subject_char):
+    """Per-scene character lighting: three-point on close shots, a gentle rim + fill on wide ones; stronger area
+    key at night (the sun is the key in daylight). Values are watts for Blender area lights."""
+    night = layout.get("time") == "night"
+    close = sc.get("camera") in CLOSE_SHOTS
+    role = sc.get("role") if sc.get("role") in ("hero", "friend") else "hero"
+    lg = {"subject": role, "height": float(subject_char.get("height", 1.0)),
+          "key": (90.0 if close else 45.0) if night else (25.0 if close else 0.0),
+          "fill": 14.0 if close else 6.0,
+          "rim": (70.0 if close else 40.0) * (1.3 if night else 1.0)}
+    if night:
+        lg["key_color"], lg["rim_color"], lg["fill_color"] = (1.0, 0.78, 0.5), (0.6, 0.72, 1.0), (0.55, 0.62, 0.9)
+    elif layout.get("time") in ("sunset", "golden"):
+        lg["rim_color"] = (1.0, 0.7, 0.42)
+    return lg
 
 
 class Pipeline:
@@ -73,14 +94,27 @@ class Pipeline:
                 vp = c["voices"].get("piper_bn" if p["language"] == "bn" else "piper_en")
                 pitch, crate = c.get("pitch", "+0Hz"), c.get("rate", "+0%")
                 r = f"{int(crate.strip('%')) + int(rate.strip('%')):+d}%"
+                sp = speed
+                if p.get("emotion_voice"):
+                    emo = sc.get("expr_hero") if sc["role"] == "hero" else sc.get("expr_friend")
+                    sp, r, pitch = narration.delivery(emo, speed, r, pitch)
+                deep = False
             else:
                 nv, kind = p["narrator_voice"], narration.voice_kind(p["narrator_voice"])
                 ve = nv if kind == "edge" else ("bn-BD-NabanitaNeural" if p["language"] == "bn" else "en-US-AnaNeural")
                 vk = nv if kind == "kokoro" else "af_heart"
                 vp = nv if kind == "piper" else None
                 pitch, r = "+0Hz", rate
-            info = narration.synth_line(sc["text"], ve, vk, p["voice_engine"], p["language"], p.cache / "voice", rate=r, pitch=pitch, speed=speed,
-                                        align="whisper" if p.get("whisper_align") else "none", voice_piper=vp)
+                sp = speed
+                deep = p.get("narrator_style") == "deep"
+                if deep:
+                    if kind != "kokoro":
+                        vk = "am_onyx"
+                    if kind != "edge":
+                        ve = "bn-BD-PradeepNeural" if p["language"] == "bn" else "en-US-AndrewNeural"
+                    sp, r = speed * 0.94, f"{int(rate.strip('%')) - 6:+d}%"
+            info = narration.synth_line(sc["text"], ve, vk, p["voice_engine"], p["language"], p.cache / "voice", rate=r, pitch=pitch, speed=sp,
+                                        align="whisper" if p.get("whisper_align") else "none", voice_piper=vp, deep=deep)
             res.append(info)
         self.progress("voices", 1.0, "Voices ready")
         return res
@@ -135,6 +169,7 @@ class Pipeline:
         t0 = 0.0
         plan = {"scenes": [], "fps": fps, "W": W, "H": H, "render": [rw, rh], "quality": quality}
         sub_lines, nar, events, trans = [], [], [], []
+        cont_issues, looks = [], []
         for i, sc in enumerate(scenes):
             D, tau, A = durs[i], taus[i], sc["_A"]
             n = len(tau)
@@ -149,6 +184,7 @@ class Pipeline:
                 nar.append((t0 + LEAD, vi["wav"]))
             x0 = xs[i] if i <= anchor else state.get("hero_x", xs[i])
             an, state = animation.plan_scene(sc, A, tau, fps, x0, v_prev[i], state, hero, friend, lines, p["seed"] * 100 + i)
+            cont_issues += continuity.check_scene(sc, an, fps, solo=bool(sc.get("solo")))
             # "mover": "friend" -> the friend character plays the moving part (the story names the friend as the doer)
             # "solo": true -> the other character is off screen; "no_basket": true -> basket and items hidden
             sc_chars = rc
@@ -170,6 +206,9 @@ class Pipeline:
                     "cycles_samples": p["cycles_samples"], "motion_blur": q["motion_blur"], "dof": p["dof"], "env": layout,
                     "characters": sc_chars, "anim": {k: an[k] for k in ("hero", "friend", "items", "basket")}, "camera": cam,
                     "particles": parts, "prop": sc.get("prop", "apple")}
+            looks.append((sc["id"], sc_chars, sc_chars is not rc))
+            if p.get("three_point", True):
+                spec["lighting"] = lighting_for(sc, layout, hero if sc_chars is rc else friend)
             if p.get("style", "3d") == "2d":      # only added for 2D, so existing 3D render caches stay valid
                 spec["style"] = "2d"
             h = stable_hash(spec)
@@ -196,6 +235,16 @@ class Pipeline:
         plan["narration"] = nar
         plan["events"] = events
         plan["transitions"] = trans
+        cont_issues += continuity.check_appearance(looks)
+        plan["continuity"] = continuity.summary(cont_issues)
+        plan["continuity"]["issues_list"] = cont_issues
+        if cont_issues:
+            self.log(f"Continuity: {len(cont_issues)} issue(s), {plan['continuity']['fixed']} fixed automatically")
+        try:
+            tl = production.build_timeline(p["title"], scenes, plan, envs, hero, friend, events, p["music_mood"])
+            (p.output / f"production_timeline_{quality}.json").write_text(json.dumps(tl, indent=1, ensure_ascii=False), encoding="utf-8")
+        except Exception as e:      # the timeline is documentation; never stop a render for it
+            self.log(f"Production timeline not written: {e}")
         (p.output / f"timeline_{quality}.json").write_text(json.dumps({k: v for k, v in plan.items() if k != "events"}, indent=1), encoding="utf-8")
         self.log(f"Plan ready: {len(scenes)} scenes, {plan['total']:.1f}s, render {rw}x{rh} -> {W}x{H}")
         return plan
@@ -208,8 +257,16 @@ class Pipeline:
         return self.renderer
 
     def render(self, plan):
-        jobs = [{"name": f"Scene {s['id']}", "spec": s["spec"], "out_dir": s["out_dir"], "frames": s["frames"]} for s in plan["scenes"]]
-        self.make_renderer().render_scenes(jobs)
+        def jobs_for(scs):
+            return [{"name": f"Scene {s['id']}", "spec": s["spec"], "out_dir": s["out_dir"], "frames": s["frames"]} for s in scs]
+        r = self.make_renderer()
+        r.render_scenes(jobs_for(plan["scenes"]))
+        if self.cancel.is_set():
+            return
+        # inspect every frame; broken ones are drawn again once, the rest is reported
+        rep = frame_qa.repair_scenes(plan, lambda scs: r.render_scenes(jobs_for(scs)), log=self.log)
+        plan["frame_qa"] = rep
+        (self.p.output / f"frame_qa_{plan['quality']}.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
 
     def storyboard_stills(self):
         """Render one still per scene (fast preview settings) and put them into the storyboard."""
@@ -257,6 +314,8 @@ class Pipeline:
         qa_export.export(comp, wav, mp4, ff, progress=lambda k, n: self.progress("export", k / n, f"Encoding {k}/{n}"), cancel=self.cancel)
         subtitles.write_srt(plan["subtitles"], mp4.with_suffix(".srt"))
         rep = qa_export.run_qa(plan, mp4, ff, plan["W"], plan["H"], plan["fps"], stats, plan["subtitles"], p["language"])
+        rep["checks"] += qa_export.production_checks(plan)
+        rep["ok"] = all(c["ok"] for c in rep["checks"])
         mp4.with_name(mp4.stem + "_qa.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
         mp4.with_name(mp4.stem + "_qa.txt").write_text(qa_export.report_text(rep), encoding="utf-8")
         self.log(qa_export.report_text(rep))

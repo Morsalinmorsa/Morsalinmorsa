@@ -510,9 +510,21 @@ def build_env(L):
     mesh_obj("Ground", bm, [grass], loc=(0, 10, -0.05), smooth=False)
     if L["path"] == "cobble":
         pm = pbr("Cobbles", "cobble", [0.42, 0.38, 0.33], [0.3, 0.27, 0.24], rough=0.85, bump=0.6, scale=2.6)
+    elif L["path"] == "road":
+        pm = pbr("Asphalt", "noise", [0.11, 0.11, 0.12], [0.06, 0.06, 0.07], rough=0.7, bump=0.25, scale=9.0)
+    elif L["path"] == "gravel":
+        pm = pbr("Gravel", "noise", [0.62, 0.56, 0.46], [0.45, 0.4, 0.33], rough=1.0, bump=0.7, scale=14.0)
     else:
         pm = pbr("Dirt", "noise", [0.42, 0.3, 0.18], [0.3, 0.2, 0.12], rough=1.0, bump=0.4, scale=3.0)
-    mesh_obj("Path", bm_shape("cube", (32, 1.15, 0.02)), [pm], loc=(0, 0, 0.0), smooth=False)
+    if L["path"] == "road":
+        mesh_obj("Path", bm_shape("cube", (32, 1.6, 0.02)), [pm], loc=(0, 0.25, 0.0), smooth=False)
+        paint = pbr("RoadPaint", "noise", [0.9, 0.85, 0.6], [0.8, 0.75, 0.5], rough=0.6, bump=0.0, scale=4)
+        for k in range(-15, 16):    # dashed centre line behind the walking lane
+            mesh_obj("Lane", bm_shape("cube", (0.5, 0.05, 0.005)), [paint], loc=(k * 2.0, 0.85, 0.022), smooth=False)
+        curb = pbr("Curb", "noise", [0.6, 0.6, 0.58], [0.45, 0.45, 0.44], rough=0.9, bump=0.2, scale=6)
+        mesh_obj("Curb", bm_shape("cube", (32, 0.12, 0.06)), [curb], loc=(0, -1.4, 0.05), smooth=False)
+    else:
+        mesh_obj("Path", bm_shape("cube", (32, 1.15, 0.02)), [pm], loc=(0, 0, 0.0), smooth=False)
     wood = pbr("Wood", "wood", [0.36, 0.22, 0.12], [0.22, 0.13, 0.07], rough=0.8, bump=0.3, scale=3)
     dark_wood = pbr("DarkWood", "wood", [0.2, 0.12, 0.07], [0.12, 0.07, 0.04], rough=0.8, bump=0.3, scale=3)
     bark = pbr("Bark", "noise", [0.25, 0.16, 0.09], [0.12, 0.08, 0.05], rough=0.95, bump=0.9, scale=8)
@@ -625,6 +637,16 @@ def build_env(L):
             mesh_obj("Barrel", bm_shape("cyl", (0.3, 0.3, 0.4), 16), [wood], loc=(x, y, 0.4))
             for z in (0.15, 0.65):
                 mesh_obj("Hoop", bm_shape("torus", (0.31, 0.31, 0.08)), [metal], loc=(x, y, z))
+        elif p["kind"] == "bench":
+            mesh_obj("Seat", bm_shape("cube", (0.75, 0.22, 0.035)), [wood], loc=(x, y, 0.45), smooth=False)
+            mesh_obj("Back", bm_shape("cube", (0.75, 0.03, 0.17)), [wood], loc=(x, y + 0.22, 0.72), rot=(-10, 0, 0), smooth=False)
+            for kx in (-0.65, 0.65):
+                mesh_obj("BenchLeg", bm_shape("cube", (0.04, 0.2, 0.225)), [metal], loc=(x + kx, y, 0.225), smooth=False)
+        elif p["kind"] == "pond":
+            r_ = p.get("r", 3.0)
+            mesh_obj("PondRim", bm_shape("cyl", (r_ + 0.25, (r_ + 0.25) * 0.7, 0.06), 32), [stone], loc=(x, y, 0.03))
+            mesh_obj("Pond", bm_shape("cyl", (r_, r_ * 0.7, 0.02), 32),
+                     [pbr("PondWater", "noise", [0.06, 0.2, 0.3], [0.03, 0.12, 0.2], rough=0.05, bump=0.05, scale=5)], loc=(x, y, 0.08))
         elif p["kind"] == "log":
             mesh_obj("Log", bm_shape("cyl", (0.28, 0.28, 1.2), 14), [bark], loc=(x, y, 0.28), rot=(0, 90, 12))
         elif p["kind"] == "mushroom":
@@ -853,6 +875,19 @@ def build_particles(P, li):
         animate(o, "location", 2, zs)
         for ax in range(3):
             animate(o, "scale", ax, ss_)
+    rain = emit((0.75, 0.82, 0.95), 0.6)
+    for i, p in enumerate(P.get("rain", [])):
+        o = mesh_obj(f"Rain{i}", bm_shape("cube", (0.004, 0.004, 0.09)), [rain], smooth=False)
+        o.rotation_euler = (0, R(-8), 0)
+        animate(o, "location", 0, p["x"])
+        animate(o, "location", 1, p["y"])
+        animate(o, "location", 2, p["z"])
+    snow = emit((0.97, 0.98, 1.0), 1.2)
+    for i, p in enumerate(P.get("snow", [])):
+        o = mesh_obj(f"Snow{i}", bm_shape("ico", (0.026, 0.026, 0.026)), [snow])
+        animate(o, "location", 0, p["x"])
+        animate(o, "location", 1, p["y"])
+        animate(o, "location", 2, p["z"])
     spark = emit((1.0, 0.9, 0.45), 5.0)
     for i, p in enumerate(P.get("sparkles", [])):
         o = mesh_obj(f"Spark{i}", bm_shape("ico", (0.03, 0.03, 0.03)), [spark])
@@ -861,6 +896,41 @@ def build_particles(P, li):
         animate(o, "location", 2, p["z"])
         for ax in range(3):
             animate(o, "scale", ax, [max(0.001, v) for v in p["s"]])
+
+
+# ------------------------------------------------------------------------------------ character lighting
+def build_character_lights(LG, A):
+    """Three-point lighting that follows the subject: a soft key, a fill from the camera side, a rim from behind.
+    Outdoors the sun is the main key, so the area key is weak in daylight and strong at night."""
+    track = A[LG.get("subject", "hero")]
+    xs = track["x"]
+    ys = track["y"]
+    h = LG.get("height", 1.0)
+    for name, (dx, dy, dz, energy, size, col) in {
+            "Key": (-1.2, -1.6, 1.9 * h, LG["key"], 1.2, LG.get("key_color", (1.0, 0.95, 0.88))),
+            "Fill": (1.4, -1.9, 1.1 * h, LG["fill"], 2.0, LG.get("fill_color", (0.85, 0.9, 1.0))),
+            "Rim": (0.6, 1.5, 1.7 * h, LG["rim"], 0.8, LG.get("rim_color", (1.0, 0.92, 0.8)))}.items():
+        if energy <= 0:
+            continue
+        ld = bpy.data.lights.new(name, "AREA")
+        ld.energy = energy
+        ld.size = size
+        ld.color = col
+        safe(ld, "use_contact_shadow", True)
+        ob = bpy.data.objects.new(name, ld)
+        COLL.objects.link(ob)
+        animate(ob, "location", 0, xs, add=dx)
+        animate(ob, "location", 1, ys, add=dy)
+        ob.location.z = dz
+        tr = ob.constraints.new("TRACK_TO")
+        aim = bpy.data.objects.new(name + "Aim", None)
+        COLL.objects.link(aim)
+        animate(aim, "location", 0, xs)
+        animate(aim, "location", 1, ys)
+        aim.location.z = 0.8 * h
+        tr.target = aim
+        tr.track_axis = "TRACK_NEGATIVE_Z"
+        tr.up_axis = "UP_Y"
 
 
 # ------------------------------------------------------------------------------------ camera
@@ -977,6 +1047,8 @@ else:
     animate(bk, "rotation_euler", 0, A["basket"]["rx"], R(1))
     animate(bk, "rotation_euler", 2, A["basket"]["rz"], R(1))
     build_particles(SPEC.get("particles", {}), li)
+    if SPEC.get("lighting") and not STYLE2D:
+        build_character_lights(SPEC["lighting"], A)
     build_camera(SPEC["camera"])
 log(f"built in {time.time() - t0:.1f}s, objects: {len(bpy.data.objects)}")
 if SAVE_BLEND:

@@ -73,6 +73,34 @@ def plan_camera(scene, anim, n, fps, hero_h=1.0, friend_h=1.0, lines=(), seed=1,
         tgt[:, 0], tgt[:, 1], tgt[:, 2] = sx, sy, 0.82 * sh
         lens[:] = 38 + 6 * u
         fstop = 2.0
+    elif cam in ("medium", "ots", "dolly_in"):
+        role = next((ln["role"] for ln in lines if ln.get("role")), scene.get("role") or "hero")
+        S, O = (H, F) if role != "friend" else (F, H)
+        sh = hero_h if role != "friend" else friend_h
+        sx, sy = smooth(np.array(S["x"]), fps, 0.4), np.array(S["y"])
+        ox = smooth(np.array(O["x"]), fps, 0.4)
+        side = np.sign(np.mean(ox - sx)) or 1.0          # where the other character stands
+        if cam == "ots":
+            # behind the listener's shoulder, looking at the speaker; the shoulder frames one side of the picture
+            oy = np.array(O["y"])
+            loc[:, 0] = ox + side * (1.55 - 0.15 * u)
+            loc[:, 1] = oy - 0.62
+            loc[:, 2] = 1.08 * sh
+            tgt[:, 0] = sx + side * 0.3                    # rule of thirds: speaker on one third, shoulder on the other
+            tgt[:, 1], tgt[:, 2] = sy, 0.78 * sh
+            lens[:] = 34 + 3 * u
+            fstop = 2.0
+        else:
+            k = ss_arr(u) if cam == "dolly_in" else 0.25 * u
+            dist = (2.9 - 1.3 * k) * max(1.0, sh)
+            ang = np.radians(-90 + side * 22)
+            loc[:, 0] = sx + np.cos(ang) * dist
+            loc[:, 1] = sy + np.sin(ang) * dist
+            loc[:, 2] = (0.78 + 0.12 * k) * sh
+            tgt[:, 0] = sx + side * 0.14 * dist / 3.0       # lead room toward the other character (thirds)
+            tgt[:, 1], tgt[:, 2] = sy, (0.62 + 0.18 * k) * sh
+            lens[:] = 34 + 8 * k
+            fstop = 2.4
     elif cam == "two_shot":
         a = np.radians(-100 + 18 * u)
         loc[:, 0], loc[:, 1], loc[:, 2] = fmid + np.cos(a) * fdist, np.sin(a) * fdist, 1.0 + 0.4 * smooth(hz, fps, 0.3)

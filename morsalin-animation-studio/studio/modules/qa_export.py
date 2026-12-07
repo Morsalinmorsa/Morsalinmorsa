@@ -297,6 +297,27 @@ def run_qa(plan, mp4, ffmpeg, W, H, fps, audio_stats=None, subs=None, language="
     return {"ok": all(c["ok"] for c in checks), "checks": checks, "probe": info}
 
 
+def production_checks(plan):
+    """Checks from the planning and render stages: continuity (floating, clipping, sliding, popping, appearance),
+    rendered frames (black / blank / corrupt, after automatic re-render) and scene transitions."""
+    out = []
+    c = plan.get("continuity")
+    if c:
+        un = c.get("unresolved", [])
+        out.append({"name": "Character continuity (floating, clipping, popping, appearance)", "ok": not un,
+                    "detail": f"{c['issues']} found, {c['fixed']} fixed" + (f"; open: " + ", ".join(f"scene {i['scene']} {i['check']} ({i['who']})" for i in un[:6]) if un else "")})
+    fq = plan.get("frame_qa")
+    if fq:
+        bad = {k: v for k, v in fq["scenes"].items() if v["unresolved"]}
+        rep = sum(v["repaired"] for v in fq["scenes"].values())
+        out.append({"name": "Rendered frames (black, blank, corrupt)", "ok": fq["ok"],
+                    "detail": f"{rep} frame(s) re-rendered" + (f"; still bad in scenes {', '.join(map(str, bad))}" if bad else "")})
+    n = len(plan.get("scenes", []))
+    with_tr = sum(1 for s in plan.get("scenes", [])[1:] if s.get("transition"))
+    out.append({"name": "Scene transitions", "ok": n <= 1 or with_tr == n - 1, "detail": f"{with_tr} of {max(0, n - 1)} cuts have a transition"})
+    return out
+
+
 def report_text(rep):
     rows = [("PASS" if c["ok"] else "FAIL") + f"  {c['name']}: {c['detail']}" for c in rep["checks"]]
     return ("All checks passed.\n" if rep["ok"] else "Some checks failed.\n") + "\n".join(rows)

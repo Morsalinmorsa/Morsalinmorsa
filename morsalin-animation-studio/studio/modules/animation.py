@@ -19,6 +19,8 @@ EXPR = {  # smile, brow_z, brow_rot(inner up), mouth_open, eye_wide, blush, head
     "sad": (-0.8, -0.005, 20.0, 0.0, 0.95, 0.0, 9.0, 22.0),
     "surprised": (0.0, 0.04, 6.0, 0.55, 1.15, 0.0, -6.0, -8.0),
     "determined": (0.55, -0.004, -14.0, 0.0, 1.0, 0.3, 0.0, -4.0),
+    "angry": (-0.55, -0.012, -26.0, 0.18, 0.92, 0.45, 3.0, -10.0),
+    "worried": (-0.35, 0.01, 16.0, 0.05, 1.05, 0.0, 4.0, 10.0),
 }
 CHEAT = 28.0            # characters turn this much toward the camera (classic cartoon staging)
 X_MEET = 6.0            # where the friend waits / the problem happens

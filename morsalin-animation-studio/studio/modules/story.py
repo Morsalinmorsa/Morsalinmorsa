@@ -29,7 +29,8 @@ PROPS = {
     "ball": ["ball", "বল"], "book": ["book", "বই"], "box": ["box", "parcel", "gift", "বাক্স", "উপহার"],
 }
 ACTIONS = ["walk", "run", "drop", "notice", "talk", "help", "jump", "celebrate", "together", "idle"]
-CAMERAS = ["establish", "track_side", "track_front", "low_wide", "closeup", "two_shot", "low_hero", "orbit", "crane_out"]
+CAMERAS = ["establish", "track_side", "track_front", "low_wide", "closeup", "two_shot", "low_hero", "orbit", "crane_out",
+           "medium", "ots", "dolly_in"]
 FX = ["leaves", "dust", "freeze", "slowmo", "shake", "zoom_punch", "sparkle"]
 ACTION_CAMERA = {"walk": "track_side", "run": "track_front", "drop": "low_wide", "notice": "closeup", "talk": "closeup",
                  "help": "two_shot", "jump": "low_hero", "celebrate": "orbit", "together": "crane_out", "idle": "two_shot"}
@@ -119,7 +120,17 @@ def choose_action(line, i, n, prev):
     return "idle"
 
 
+ANGRY = ("angry", "shout", "never listen", "always late", "always angry", "go away", "fine!", "not true", "রাগ", "চিৎকার")
+WORRY = ("worried", "sorry", "afraid", "scared", "why did i", "maybe he", "maybe she", "চিন্তা", "ভয়")
+
+
 def expressions(action, text, role):
+    low = text.lower()
+    if role in ("hero", "friend") and any(w in low for w in WORRY) and "love" not in low:
+        return ("worried", "neutral") if role == "hero" else ("neutral", "worried")
+    if role in ("hero", "friend") and any(w in low for w in ANGRY):
+        # the speaker is angry, the listener is hurt
+        return ("angry", "sad") if role == "hero" else ("sad", "angry")
     if has(text, "sad"):
         hero, friend = ("sad", "sad")
     elif has(text, "surprised") or action in ("drop", "notice"):
@@ -156,7 +167,8 @@ def build_scenes(lines, hero, friend, language="en"):
             "est": round(max(2.2, word_count(ln["text"]) / WPS.get(language, 2.4) + 0.8), 2),
         })
         prev = a
-    return out
+    from . import shots
+    return shots.direct(out)
 
 
 # --------------------------------------------------------------------------------------- idea -> story

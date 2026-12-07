@@ -10,6 +10,9 @@ QUALITY = {
     "preview": {"out": (720, 1280), "render": (720, 1280), "samples": 4, "motion_blur": False, "label": "Fast preview 720p"},
     "final": {"out": (1080, 1920), "render": (1080, 1920), "samples": 16, "motion_blur": True, "label": "Final 1080p"},
     "4k": {"out": (2160, 3840), "render": (2160, 3840), "samples": 16, "motion_blur": True, "label": "Final 4K (slow, optional)"},
+    "landscape_preview": {"out": (1280, 720), "render": (1280, 720), "samples": 4, "motion_blur": False, "label": "Landscape 16:9 preview 720p"},
+    "landscape": {"out": (1920, 1080), "render": (1920, 1080), "samples": 16, "motion_blur": True, "label": "Landscape 16:9 1080p (YouTube)"},
+    "high": {"out": (1080, 1920), "render": (1080, 1920), "samples": 64, "motion_blur": True, "label": "High quality 1080p (64 samples, GPU)"},
 }
 
 DEFAULTS = {
@@ -39,6 +42,9 @@ DEFAULTS = {
     "subtitles": True,
     "whisper_align": False,        # use Whisper for word timings when the voice engine gives none (downloads a model once)
     "credit": "",
+    "emotion_voice": True,         # voice delivery follows the character's emotion (faster when angry, slower when sad)
+    "narrator_style": "normal",    # normal | deep (deep cinematic male narration)
+    "three_point": True,           # three-point character lighting (key, fill, rim) on every shot
     "channel": "Golpo Gram",
     "seed": 7,
     "scenes": [],
@@ -115,4 +121,8 @@ class Project:
         if p.is_dir():
             p = p / "project.json"
         data = json.loads(p.read_text(encoding="utf-8"))
+        # projects made before an upgrade keep their look and voices (their render cache stays valid);
+        # switch the new features on in the project settings
+        for key in ("emotion_voice", "three_point"):
+            data.setdefault(key, False)
         return cls(data, p.parent)

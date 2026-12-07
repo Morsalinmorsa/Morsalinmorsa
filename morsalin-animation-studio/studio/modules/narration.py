@@ -241,8 +241,44 @@ def transcribe(audio_path, language="en"):
 
 
 # ------------------------------------------------------------------------------------ main entry
+# emotion -> (kokoro speed factor, edge rate change in %, edge pitch change in Hz)
+EMOTION_DELIVERY = {"angry": (1.08, 8, 4), "sad": (0.9, -10, -6), "worried": (0.95, -5, -2), "surprised": (1.06, 6, 8),
+                    "happy": (1.03, 3, 2), "determined": (1.02, 2, 0), "neutral": (1.0, 0, 0)}
+
+
+def delivery(emotion, speed, rate, pitch):
+    """Apply an emotion to the voice settings. rate like '+5%', pitch like '+0Hz'."""
+    k, dr, dp = EMOTION_DELIVERY.get(emotion or "neutral", (1.0, 0, 0))
+    r = int(str(rate).strip().rstrip("%") or 0) + dr
+    pi = int(str(pitch).strip().rstrip("Hz").rstrip("hz") or 0) + dp
+    return round(speed * k, 3), f"{r:+d}%", f"{pi:+d}Hz"
+
+
+def deepen(audio, amount=0.9):
+    """Deep cinematic narration: lower the pitch by `amount` while keeping the timing (FFmpeg asetrate + atempo),
+    add some low-end warmth and gentle compression. Returns the audio unchanged if FFmpeg is missing."""
+    import subprocess, tempfile
+    from ..tools import find_ffmpeg
+    ff = find_ffmpeg()
+    if not ff or len(audio) == 0:
+        return audio
+    with tempfile.TemporaryDirectory() as td:
+        a, b = Path(td) / "in.wav", Path(td) / "out.wav"
+        sf.write(str(a), audio, SR)
+        filt = (f"asetrate={SR}*{amount},aresample={SR},atempo={1 / amount:.5f},"
+                "bass=g=3.5:f=120:w=0.7,acompressor=threshold=0.2:ratio=2.5:attack=8:release=120,volume=1.1")
+        r = subprocess.run([ff, "-v", "error", "-y", "-i", str(a), "-af", filt, "-ar", str(SR), "-ac", "1", str(b)], capture_output=True)
+        if r.returncode != 0 or not b.exists():
+            return audio
+        out, _ = sf.read(str(b), dtype="float32")
+    if out.ndim > 1:
+        out = out.mean(axis=1)
+    peak = float(np.abs(out).max() or 1.0)
+    return out / peak * 0.95 if peak > 0.99 else out
+
+
 def synth_line(text, voice_edge, voice_kokoro, engine, language, cache_dir, rate="+0%", pitch="+0Hz", speed=1.0, align="none",
-               voice_piper=None):
+               voice_piper=None, deep=False):
     """Speak one line. Returns {"wav": path, "dur": seconds, "words": [...], "engine": used}. Cached on disk.
     engine: auto | edge | piper | kokoro. auto tries Edge (online), then Piper, then Kokoro (offline)."""
     from ..integrations import piper_tts
@@ -259,7 +295,7 @@ def synth_line(text, voice_edge, voice_kokoro, engine, language, cache_dir, rate
         order = [e for e in order if e != "edge"]
     for eng in order:
         vname = {"edge": voice_edge, "kokoro": voice_kokoro, "piper": voice_piper}[eng]
-        key = stable_hash([text, eng, vname, rate, pitch, speed, language, 2])
+        key = stable_hash([text, eng, vname, rate, pitch, speed, language, 2] + (["deep"] if deep else []))
         wav, meta = cache_dir / f"tts_{key}.wav", cache_dir / f"tts_{key}.json"
         if wav.exists() and meta.exists():
             return json.loads(meta.read_text(encoding="utf-8"))
@@ -285,6 +321,8 @@ def synth_line(text, voice_edge, voice_kokoro, engine, language, cache_dir, rate
             errors.append(f"{eng}: {type(ex).__name__}: {str(ex)[:160]}")
             continue
         audio, off = trim_silence(audio)
+        if deep:
+            audio = deepen(audio)
         words = [{"w": w["w"], "s": round(w["s"] - off, 3), "e": round(w["e"] - off, 3)} for w in words]
         dur = len(audio) / SR
         sf.write(str(wav), audio, SR)

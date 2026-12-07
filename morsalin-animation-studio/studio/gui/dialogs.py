@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QDialog, QFormLayout, QLineEdit, QComboBox, QPush
 from PySide6.QtCore import Qt
 from .. import ASSETS
 from ..modules.characters import SPECIES, ACCESSORIES, normalize as norm_char
-from ..modules.environments import TYPES, TIMES, normalize as norm_env
+from ..modules.environments import TYPES, TIMES, WEATHER, normalize as norm_env
 
 VOICES = json.loads((ASSETS / "voices.json").read_text(encoding="utf-8"))
 
@@ -123,14 +123,17 @@ class EnvironmentDialog(QDialog):
             w.setRange(0, hi)
             w.setValue(int(v))
         self.path = QComboBox()
-        self.path.addItems(["cobble", "dirt"])
+        self.path.addItems(["cobble", "dirt", "road", "gravel"])
         self.path.setCurrentText(e["path"])
+        self.weather = QComboBox()
+        self.weather.addItems(WEATHER)
+        self.weather.setCurrentText(e["weather"])
         self.ground = ColorButton(e["ground"])
         self.haze = QDoubleSpinBox()
         self.haze.setRange(0, 1)
         self.haze.setSingleStep(0.05)
         self.haze.setValue(float(e["haze"]))
-        for label, w in (("Name", self.name), ("Type", self.type), ("Time of day", self.time), ("Layout seed (new arrangement)", self.seed),
+        for label, w in (("Name", self.name), ("Type", self.type), ("Time of day", self.time), ("Weather", self.weather), ("Layout seed (new arrangement)", self.seed),
                          ("Houses", self.houses), ("Trees", self.trees), ("Flowers", self.flowers), ("Path", self.path),
                          ("Grass colour", self.ground), ("Distance haze", self.haze), ("Falling leaves", self.leaves), ("Dust motes", self.dust)):
             f.addRow(label, w)
@@ -145,7 +148,7 @@ class EnvironmentDialog(QDialog):
         d = {"name": self.name.text().strip() or "Environment", "type": self.type.currentText(), "time": self.time.currentText(),
              "seed": self.seed.value(), "houses": self.houses.value(), "trees": self.trees.value(), "flowers": self.flowers.value(),
              "path": self.path.currentText(), "ground": self.ground.color, "haze": round(self.haze.value(), 2),
-             "leaves": self.leaves.value(), "dust": self.dust.value()}
+             "leaves": self.leaves.value(), "dust": self.dust.value(), "weather": self.weather.currentText()}
         if self.aid:
             d["id"] = self.aid
         return d

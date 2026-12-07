@@ -49,7 +49,20 @@ def particles(scene, env, anim, tau, cam_loc, seed=3, fps=30):
     fx = scene.get("fx", [])
     cl = np.array(cam_loc)
     cx = float(np.mean(cl[:, 0]))
-    res = {"leaves": [], "motes": [], "puffs": [], "sparkles": []}
+    res = {"leaves": [], "motes": [], "puffs": [], "sparkles": [], "rain": [], "snow": []}
+    weather = env.get("weather", "clear")
+    # rain streaks / snow flakes falling in a box around the camera (wrap around, so the density stays constant)
+    if weather == "rain":
+        for i in range(280):
+            x0, y0, z0 = rng.uniform(cx - 4.5, cx + 4.5), rng.uniform(-2.0, 3.0), rng.uniform(0, 4.0)
+            sp = rng.uniform(7.0, 9.0)
+            res["rain"].append({"x": np.full(n, x0), "y": np.full(n, y0), "z": 4.0 - ((4.0 - z0 + sp * tau) % 4.0)})
+    elif weather == "snow":
+        for i in range(240):
+            x0, y0, z0 = rng.uniform(cx - 4.5, cx + 4.5), rng.uniform(-2.0, 3.0), rng.uniform(0, 4.0)
+            sp, ph = rng.uniform(0.35, 0.7), rng.uniform(0, 6.3)
+            res["snow"].append({"x": x0 + 0.25 * np.sin(tau * 0.9 + ph), "y": y0 + 0.15 * np.cos(tau * 0.7 + ph),
+                                "z": 4.0 - ((4.0 - z0 + sp * tau) % 4.0)})
     # falling leaves (wrap around in a box in front of the camera)
     n_leaves = int(env.get("leaves", 30)) if "leaves" in fx or env.get("leaves", 0) > 0 else 0
     for i in range(n_leaves):
@@ -95,7 +108,7 @@ def particles(scene, env, anim, tau, cam_loc, seed=3, fps=30):
             res["sparkles"].append({"x": np.array(who["x"]) + j[0], "y": np.array(who["y"]) + j[1] * 0.5 - 0.3,
                                     "z": 0.6 + 0.9 * abs(j[2]) + 0.15 * np.sin(tau * 2 + ph),
                                     "s": np.maximum(0, np.sin(tau * 3.5 + ph)) ** 3})
-    for key in ("leaves", "motes", "sparkles"):
+    for key in ("leaves", "motes", "sparkles", "rain", "snow"):
         for p in res[key]:
             for k, v in list(p.items()):
                 if isinstance(v, np.ndarray):

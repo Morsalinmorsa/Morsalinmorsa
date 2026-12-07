@@ -17,6 +17,9 @@ CAM_INFO = {  # how big the characters are in frame and where (x of hero, x of f
     "low_hero": (0.5, None, 0.45, 0.80, "Low angle hero shot, shake on landing"),
     "orbit": (0.40, 0.62, 0.38, 0.62, "Orbit around both characters"),
     "crane_out": (0.45, 0.58, 0.22, 0.55, "Crane up and pull back (ending)"),
+    "medium": (0.40, None, 0.55, 0.55, "Medium shot, waist up, lead room toward the listener"),
+    "ots": (0.36, 0.80, 0.62, 0.52, "Over the listener's shoulder onto the speaker"),
+    "dolly_in": (0.42, None, 0.62, 0.52, "Slow dolly in on an emotional moment"),
 }
 
 

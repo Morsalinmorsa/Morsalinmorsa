@@ -8,7 +8,7 @@ from ..tools import find_ffmpeg, run
 from .base import Agent, Score, weighted
 from .voice_artist import wer
 
-ROUTES = {"frames": "cgi_artist", "Resolution": "video_editor", "Video codec": "video_editor", "Pixel format": "video_editor",
+ROUTES = {"continuity": "animator", "Rendered frames": "cgi_artist", "transitions": "video_editor", "frames": "cgi_artist", "Resolution": "video_editor", "Video codec": "video_editor", "Pixel format": "video_editor",
           "fps": "video_editor", "Duration": "video_editor", "Audio": "sound_designer", "Loudness": "sound_designer",
           "Subtitles": "video_editor", "length": "director"}
 
@@ -56,6 +56,7 @@ class QualityInspector(Agent):
                 rep["checks"].append({"name": "Speech understandable (Whisper)", "ok": True, "detail": f"skipped: {str(ex)[:80]}"})
         if ctx.data.get("voice_missing"):
             rep["checks"].append({"name": "Narration has a voice", "ok": False, "detail": "no TTS engine worked: silent narration"})
+        rep["checks"] += qa_export.production_checks(plan)
         rep["ok"] = all(c["ok"] for c in rep["checks"])
         routes = []
         for c in rep["checks"]:

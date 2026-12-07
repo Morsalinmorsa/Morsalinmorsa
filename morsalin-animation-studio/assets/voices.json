@@ -1,22 +1,123 @@
 {
-  "edge": {
-    "en": [["en-US-AnaNeural", "Ana (US, child girl)"], ["en-US-JennyNeural", "Jenny (US, woman)"],
-           ["en-US-EmmaNeural", "Emma (US, woman)"], ["en-US-GuyNeural", "Guy (US, man)"],
-           ["en-US-AndrewNeural", "Andrew (US, man)"], ["en-GB-SoniaNeural", "Sonia (UK, woman)"],
-           ["en-GB-RyanNeural", "Ryan (UK, man)"], ["en-IN-NeerjaNeural", "Neerja (India, woman)"]],
-    "bn": [["bn-BD-NabanitaNeural", "Nabanita (Bangladesh, woman)"], ["bn-BD-PradeepNeural", "Pradeep (Bangladesh, man)"],
-           ["bn-IN-TanishaaNeural", "Tanishaa (India, woman)"], ["bn-IN-BashkarNeural", "Bashkar (India, man)"]]
-  },
-  "kokoro": {
-    "en": [["af_heart", "Heart (US, warm woman)"], ["af_bella", "Bella (US, woman)"],
-           ["af_nicole", "Nicole (US, soft woman)"], ["af_sky", "Sky (US, light woman)"],
-           ["am_michael", "Michael (US, man)"], ["am_adam", "Adam (US, man)"], ["bf_emma", "Emma (UK, woman)"],
-           ["bm_george", "George (UK, man)"]],
-    "bn": []
-  },
-  "piper": {
-    "en": [["en_US-lessac-medium", "Lessac (US, clear)"], ["en_US-amy-medium", "Amy (US, female)"],
-           ["en_GB-alba-medium", "Alba (UK, female)"]],
-    "bn": [["bn_BD-google-medium", "Bangla (Bangladesh)"]]
-  }
+ "edge": {
+  "en": [
+   [
+    "en-US-AnaNeural",
+    "Ana (US, child girl)"
+   ],
+   [
+    "en-US-JennyNeural",
+    "Jenny (US, woman)"
+   ],
+   [
+    "en-US-EmmaNeural",
+    "Emma (US, woman)"
+   ],
+   [
+    "en-US-GuyNeural",
+    "Guy (US, man)"
+   ],
+   [
+    "en-US-AndrewNeural",
+    "Andrew (US, man)"
+   ],
+   [
+    "en-GB-SoniaNeural",
+    "Sonia (UK, woman)"
+   ],
+   [
+    "en-GB-RyanNeural",
+    "Ryan (UK, man)"
+   ],
+   [
+    "en-IN-NeerjaNeural",
+    "Neerja (India, woman)"
+   ]
+  ],
+  "bn": [
+   [
+    "bn-BD-NabanitaNeural",
+    "Nabanita (Bangladesh, woman)"
+   ],
+   [
+    "bn-BD-PradeepNeural",
+    "Pradeep (Bangladesh, man)"
+   ],
+   [
+    "bn-IN-TanishaaNeural",
+    "Tanishaa (India, woman)"
+   ],
+   [
+    "bn-IN-BashkarNeural",
+    "Bashkar (India, man)"
+   ]
+  ]
+ },
+ "kokoro": {
+  "en": [
+   [
+    "af_heart",
+    "Heart (US, warm woman)"
+   ],
+   [
+    "af_bella",
+    "Bella (US, woman)"
+   ],
+   [
+    "af_nicole",
+    "Nicole (US, soft woman)"
+   ],
+   [
+    "af_sky",
+    "Sky (US, light woman)"
+   ],
+   [
+    "am_michael",
+    "Michael (US, man)"
+   ],
+   [
+    "am_adam",
+    "Adam (US, man)"
+   ],
+   [
+    "bf_emma",
+    "Emma (UK, woman)"
+   ],
+   [
+    "bm_george",
+    "George (UK, man)"
+   ],
+   [
+    "am_onyx",
+    "Onyx (US, deep man - cinematic narrator)"
+   ],
+   [
+    "bm_lewis",
+    "Lewis (UK, deep man)"
+   ]
+  ],
+  "bn": []
+ },
+ "piper": {
+  "en": [
+   [
+    "en_US-lessac-medium",
+    "Lessac (US, clear)"
+   ],
+   [
+    "en_US-amy-medium",
+    "Amy (US, female)"
+   ],
+   [
+    "en_GB-alba-medium",
+    "Alba (UK, female)"
+   ]
+  ],
+  "bn": [
+   [
+    "bn_BD-google-medium",
+    "Bangla (Bangladesh)"
+   ]
+  ]
+ }
 }
