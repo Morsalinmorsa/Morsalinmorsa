@@ -149,13 +149,26 @@ class Pipeline:
                 nar.append((t0 + LEAD, vi["wav"]))
             x0 = xs[i] if i <= anchor else state.get("hero_x", xs[i])
             an, state = animation.plan_scene(sc, A, tau, fps, x0, v_prev[i], state, hero, friend, lines, p["seed"] * 100 + i)
+            # "mover": "friend" -> the friend character plays the moving part (the story names the friend as the doer)
+            # "solo": true -> the other character is off screen; "no_basket": true -> basket and items hidden
+            sc_chars = rc
+            if sc.get("mover") == "friend":
+                sc_chars = {"hero": rc["friend"], "friend": rc["hero"]}
+            if sc.get("solo"):    # frame the camera on the one character, then send the other far away
+                an["friend"]["x"] = list(an["hero"]["x"])
+            if sc.get("solo") or sc.get("no_basket") or sc.get("mover") == "friend":
+                an["basket"]["z"] = [-50.0] * len(an["basket"]["z"])
+                for trk in an["items"]:
+                    trk["z"] = [-50.0] * len(trk["z"])
             cam = camera.plan_camera(sc, an, n, fps, hero["height"], friend["height"], lines, seed=p["seed"] + i,
                                      zoom_punch="zoom_punch" in sc.get("fx", []))
+            if sc.get("solo"):
+                an["friend"]["x"] = [v + 200.0 for v in an["friend"]["x"]]
             parts = vfx.particles(sc, envs, an, tau, cam["loc"], seed=p["seed"] + 31 * i, fps=fps)
             post = vfx.post_effects(effects[i], A, tau, fps)
             spec = {"scene": sc["id"], "frames": n, "fps": fps, "res": [rw, rh], "engine": p["engine"], "samples": q["samples"],
                     "cycles_samples": p["cycles_samples"], "motion_blur": q["motion_blur"], "dof": p["dof"], "env": layout,
-                    "characters": rc, "anim": {k: an[k] for k in ("hero", "friend", "items", "basket")}, "camera": cam,
+                    "characters": sc_chars, "anim": {k: an[k] for k in ("hero", "friend", "items", "basket")}, "camera": cam,
                     "particles": parts, "prop": sc.get("prop", "apple")}
             if p.get("style", "3d") == "2d":      # only added for 2D, so existing 3D render caches stay valid
                 spec["style"] = "2d"
