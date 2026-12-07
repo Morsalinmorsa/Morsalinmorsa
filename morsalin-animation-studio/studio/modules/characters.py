@@ -242,74 +242,80 @@ def _human(c, col):
 
 
 def _toon(c, col):
-    """Simple 3D-short person: big round white head, dot eyes, stick limbs, small clothed body, thick ink outline."""
+    """Simple 3D-short person: white egg head on a long coat body, dot eyes, long stick legs and arms, big boots."""
     e, hs = c["eye_size"], c["hair_style"]
-    col = dict(col, skin=hex_to_linear(c.get("skin", "#F6F2EA")), hair=col["accent"], shirt=col["body"],
-               cheek=[1.0, 0.45, 0.5], mouth=[0.3, 0.03, 0.05], glove=hex_to_linear(c.get("glove", "#F6F2EA")),
-               shoe=hex_to_linear(c.get("shoe", "#5A3A22")))
+    col = dict(col, skin=hex_to_linear(c.get("skin", "#FBFAF7")), hair=col["accent"], shirt=col["body"],
+               cheek=[1.0, 0.45, 0.5], mouth=[0.3, 0.03, 0.05], glove=hex_to_linear(c.get("glove", "#7A4A2A")),
+               shoe=hex_to_linear(c.get("shoe", "#6B3F22")), lace=[0.9, 0.85, 0.75])
+    HZ, HC = 0.74, 0.27                          # head pivot height, skull centre above it
     P = []
 
     def pv(name, parent, loc):
         P.append({"name": name, "parent": parent, "loc": list(loc)})
     pv("root", None, (0, 0, 0))
     pv("body", "root", (0, 0, 0))
-    pv("head", "body", (0, 0, 0.6))
+    pv("head", "body", (0, 0, HZ))
     for s, side in ((-1, "L"), (1, "R")):
-        pv(f"hip_{side}", "body", (s * 0.065, 0, 0.27))
-        pv(f"shoulder_{side}", "body", (s * 0.15, 0, 0.53))
-        pv(f"eye_{side}", "head", (s * 0.11, -0.335, 0.38))
+        pv(f"hip_{side}", "body", (s * 0.06, 0, 0.34))
+        pv(f"shoulder_{side}", "body", (s * 0.12, 0, 0.66))
+        pv(f"eye_{side}", "head", (s * 0.095, -0.275, HC + 0.03))
         pv(f"pupil_{side}", f"eye_{side}", (0, -0.02, -0.004))
-        pv(f"brow_{side}", "head", (s * 0.12, -0.33, 0.5 + 0.02 * (e - 1)))
-        pv(f"ear_{side}", "head", (s * 0.37, 0.0, 0.33))
-    pv("mouth", "head", (0, -0.35, 0.22))
-    pv("tail", "body", (0, 0.15, 0.32))
+        pv(f"brow_{side}", "head", (s * 0.1, -0.27, HC + 0.14 + 0.02 * (e - 1)))
+        pv(f"ear_{side}", "head", (s * 0.3, 0.0, HC))
+    pv("mouth", "head", (0, -0.29, HC - 0.11))
+    pv("tail", "body", (0, 0.13, 0.4))
     parts = []
 
     def part(name, parent, shape, loc, scale, color, rot=(0, 0, 0), outline=1.0, emit=False):
         parts.append({"name": name, "parent": parent, "shape": shape, "loc": list(loc), "scale": list(scale),
                       "rot": list(rot), "color": color, "outline": outline, "emit": emit})
-    # small clothed body (a dress flares out for girls)
-    part("torso", "body", "sphere", (0, 0, 0.43), (0.16, 0.13, 0.19), "shirt")
-    if c.get("noun") in ("girl", "woman", "grandma", "mother"):
-        part("skirt", "body", "cone", (0, 0, 0.27), (0.2, 0.17, 0.16), "shirt")
-    part("collar", "body", "torus", (0, 0, 0.59), (0.09, 0.08, 0.1), "acc", outline=0.6)
-    # big round head
-    part("skull", "head", "sphere", (0, 0, 0.34), (0.37, 0.35, 0.35), "skin", outline=1.4)
-    part("cheek_L", "head", "sphere", (-0.2, -0.29, 0.25), (0.05, 0.02, 0.03), "cheek", outline=0)
-    part("cheek_R", "head", "sphere", (0.2, -0.29, 0.25), (0.05, 0.02, 0.03), "cheek", outline=0)
+    girl = c.get("noun") in ("girl", "woman", "grandma", "mother")
+    # long coat (or dress) body down to the knees
+    part("torso", "body", "sphere", (0, 0, 0.52), (0.15, 0.12, 0.25), "shirt")
+    if girl:
+        part("skirt", "body", "cone", (0, 0, 0.42), (0.19, 0.16, 0.2), "shirt")
+    else:
+        part("coathem", "body", "cyl", (0, 0, 0.33), (0.14, 0.115, 0.05), "shirt")
+        for i, z in enumerate((0.62, 0.52, 0.42)):
+            part(f"button{i}", "body", "sphere", (0, -0.122, z), (0.014, 0.01, 0.014), "acc", outline=0)
+    part("collar", "body", "torus", (0, 0, 0.74), (0.08, 0.07, 0.1), "acc", outline=0.6)
+    # white egg head
+    part("skull", "head", "sphere", (0, 0, HC), (0.29, 0.28, 0.315), "skin", outline=1.5)
+    part("cheek_L", "head", "sphere", (-0.16, -0.24, HC - 0.07), (0.04, 0.015, 0.025), "cheek", outline=0)
+    part("cheek_R", "head", "sphere", (0.16, -0.24, HC - 0.07), (0.04, 0.015, 0.025), "cheek", outline=0)
     for side in ("L", "R"):
-        part(f"eyewhite_{side}", f"eye_{side}", "sphere", (0, 0, 0), (0.06 * e, 0.03, 0.068 * e), "eye", outline=0.9, emit=True)
-        part(f"pupilball_{side}", f"pupil_{side}", "sphere", (0, 0, 0), (0.026 * e, 0.02, 0.03 * e), "pupil", outline=0, emit=True)
-        part(f"browbar_{side}", f"brow_{side}", "sphere", (0, 0, 0), (0.055, 0.014, 0.014), "dark", outline=0)
-        # stick arm + mitten, stick leg + boot
-        part(f"sleeve_{side}", f"shoulder_{side}", "sphere", (0, 0, -0.04), (0.055, 0.055, 0.06), "shirt", outline=0.8)
-        part(f"arm_{side}", f"shoulder_{side}", "cyl", (0, 0, -0.14), (0.017, 0.017, 0.11), "dark", outline=0)
-        part(f"hand_{side}", f"shoulder_{side}", "sphere", (0, 0, -0.26), (0.045, 0.04, 0.05), "glove")
-        part(f"leg_{side}", f"hip_{side}", "cyl", (0, 0, -0.11), (0.018, 0.018, 0.11), "dark", outline=0)
-        part(f"foot_{side}", f"hip_{side}", "sphere", (0, -0.03, -0.235), (0.055, 0.085, 0.045), "shoe")
-    part("mouthopen", "mouth", "sphere", (0, 0.004, -0.015), (0.05, 0.022, 0.04), "mouth", outline=0.5, emit=True)
-    part("mouthline", "mouth", "smile", (0, -0.01, 0), (1, 1, 1), "dark", outline=0)
+        part(f"eyewhite_{side}", f"eye_{side}", "sphere", (0, 0, 0), (0.06 * e, 0.03, 0.066 * e), "eye", outline=1.1, emit=True)
+        part(f"pupilball_{side}", f"pupil_{side}", "sphere", (0, 0, 0), (0.022 * e, 0.02, 0.026 * e), "pupil", outline=0, emit=True)
+        part(f"browbar_{side}", f"brow_{side}", "sphere", (0, 0, 0), (0.05, 0.013, 0.013), "dark", outline=0)
+        # thin stick arm + glove, long stick leg + big laced boot
+        part(f"arm_{side}", f"shoulder_{side}", "cyl", (0, 0, -0.15), (0.013, 0.013, 0.14), "dark", outline=0)
+        part(f"cuff_{side}", f"shoulder_{side}", "cyl", (0, 0, -0.27), (0.03, 0.03, 0.02), "glove", outline=0.6)
+        part(f"hand_{side}", f"shoulder_{side}", "sphere", (0, 0, -0.315), (0.04, 0.036, 0.045), "glove")
+        part(f"leg_{side}", f"hip_{side}", "cyl", (0, 0, -0.15), (0.014, 0.014, 0.15), "dark", outline=0)
+        part(f"boottop_{side}", f"hip_{side}", "cyl", (0, 0, -0.27), (0.035, 0.035, 0.035), "shoe", outline=0.8)
+        part(f"foot_{side}", f"hip_{side}", "sphere", (0, -0.035, -0.31), (0.05, 0.08, 0.035), "shoe")
+        part(f"lace_{side}", f"hip_{side}", "sphere", (0, -0.036, -0.27), (0.012, 0.03, 0.02), "lace", outline=0)
+    part("mouthopen", "mouth", "sphere", (0, 0.004, -0.015), (0.045, 0.02, 0.038), "mouth", outline=0.5, emit=True)
+    part("mouthline", "mouth", "smile", (0, -0.01, 0), (0.8, 1, 1), "dark", outline=0)
+    T = HC + 0.31                                    # top of the head
     if hs == "ponytail":
-        part("haircap", "head", "sphere", (0, 0.07, 0.48), (0.385, 0.34, 0.25), "hair")
-        part("fringe", "head", "sphere", (0.04, -0.2, 0.6), (0.27, 0.12, 0.07), "hair", rot=(0, -8, 0))
-        part("tie", "head", "sphere", (0, 0.35, 0.52), (0.05, 0.04, 0.05), "acc", outline=0.6)
-        part("pony", "head", "sphere", (0, 0.45, 0.36), (0.09, 0.1, 0.21), "hair", rot=(25, 0, 0))
+        part("haircap", "head", "sphere", (0, 0.06, HC + 0.12), (0.3, 0.29, 0.23), "hair")
+        part("fringe", "head", "sphere", (0.03, -0.17, T - 0.06), (0.22, 0.1, 0.06), "hair", rot=(0, -8, 0))
+        part("tie", "head", "sphere", (0, 0.29, HC + 0.15), (0.04, 0.035, 0.04), "acc", outline=0.6)
+        part("pony", "head", "sphere", (0, 0.37, HC + 0.01), (0.075, 0.085, 0.18), "hair", rot=(25, 0, 0))
     elif hs != "bald" and c["accessory"] != "hat":
-        part("haircap", "head", "sphere", (0, 0.06, 0.48), (0.38, 0.34, 0.24), "hair")
+        part("haircap", "head", "sphere", (0, 0.05, HC + 0.12), (0.3, 0.29, 0.22), "hair")
     a = c["accessory"]
     if a == "hat":                                                   # sporty cap with the peak to the front
-        part("capdome", "head", "sphere", (0, 0.02, 0.5), (0.375, 0.355, 0.24), "acc")
-        part("cappeak", "head", "sphere", (0, -0.33, 0.52), (0.22, 0.16, 0.025), "acc", rot=(-8, 0, 0))
-        part("capbutton", "head", "sphere", (0, 0.02, 0.74), (0.035, 0.035, 0.02), "acc")
-        if hs == "spiky":
-            for i, x in enumerate((-0.28, 0.28)):
-                part(f"tuft{i}", "head", "cone", (x, 0.05, 0.42), (0.06, 0.06, 0.08), "hair", rot=(0, 60 if x > 0 else -60, 0))
+        part("capdome", "head", "sphere", (0, 0.02, HC + 0.13), (0.3, 0.29, 0.21), "acc")
+        part("cappeak", "head", "sphere", (0, -0.27, HC + 0.15), (0.18, 0.14, 0.02), "acc", rot=(-8, 0, 0))
+        part("capbutton", "head", "sphere", (0, 0.02, T + 0.02), (0.03, 0.03, 0.018), "acc")
     elif a == "bow":
-        part("bowL", "head", "sphere", (0.14, 0.02, 0.73), (0.07, 0.035, 0.05), "acc", rot=(0, 30, 0))
-        part("bowR", "head", "sphere", (0.28, 0.02, 0.69), (0.07, 0.035, 0.05), "acc", rot=(0, -30, 0))
-        part("bowK", "head", "sphere", (0.21, 0.01, 0.71), (0.03, 0.03, 0.03), "acc")
+        part("bowL", "head", "sphere", (0.1, 0.02, T - 0.01), (0.06, 0.03, 0.045), "acc", rot=(0, 30, 0))
+        part("bowR", "head", "sphere", (0.22, 0.02, T - 0.05), (0.06, 0.03, 0.045), "acc", rot=(0, -30, 0))
+        part("bowK", "head", "sphere", (0.16, 0.01, T - 0.03), (0.026, 0.026, 0.026), "acc")
     elif a == "scarf":
-        part("scarf", "body", "torus", (0, 0, 0.58), (0.15, 0.13, 0.3), "acc")
-        part("scarftail", "body", "sphere", (0.06, -0.13, 0.45), (0.04, 0.022, 0.12), "acc", rot=(0, -15, 0))
+        part("scarf", "body", "torus", (0, 0, 0.73), (0.13, 0.11, 0.3), "acc")
+        part("scarftail", "body", "sphere", (0.05, -0.12, 0.58), (0.035, 0.02, 0.12), "acc", rot=(0, -15, 0))
     return {"name": c["name"], "scale": c["height"], "pivots": P, "parts": parts,
             "colors": col, "outline": 0.022 * c["outline"]}
