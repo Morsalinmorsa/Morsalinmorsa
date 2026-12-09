@@ -1,0 +1,79 @@
+{
+ "title": "CGI Artist",
+ "skills": [
+  "character recipes and consistency locks",
+  "environment layout",
+  "toon + PBR materials",
+  "cinematic camera planning",
+  "Blender Python API scene building",
+  "resumable sequential rendering",
+  "2D flat style"
+ ],
+ "tools": [
+  "blender",
+  "python",
+  "opencv"
+ ],
+ "workflows": {
+  "assets": [
+   "load characters",
+   "lock recipes",
+   "build layout",
+   "render character sheet",
+   "check sheet"
+  ],
+  "cgi": [
+   "plan cameras per scene",
+   "write scene specs"
+  ],
+  "render": [
+   "free GPU",
+   "render scenes sequentially",
+   "verify frame counts",
+   "check exposure"
+  ]
+ },
+ "tests": [
+  {
+   "name": "sheet",
+   "characters": [
+    "tara",
+    "dadu"
+   ]
+  },
+  {
+   "name": "consistency_drift",
+   "character": "tara"
+  }
+ ],
+ "params": {
+  "exposure": -0.3
+ },
+ "rules": [
+  {
+   "id": "dark",
+   "metric": "frame_luma",
+   "op": "<",
+   "value": 95,
+   "param": "exposure",
+   "step": 0.15,
+   "min": -1.0,
+   "max": 0.6,
+   "default": -0.3,
+   "note": "Frames were dark (mean {value}): scene exposure raised to {new} (was {old})."
+  },
+  {
+   "id": "bright",
+   "metric": "frame_luma",
+   "op": ">",
+   "value": 180,
+   "param": "exposure",
+   "step": -0.15,
+   "min": -1.0,
+   "max": 0.6,
+   "default": -0.3,
+   "note": "Frames were too bright (mean {value}): scene exposure lowered to {new} (was {old})."
+  }
+ ],
+ "technique": "eevee_toon"
+}

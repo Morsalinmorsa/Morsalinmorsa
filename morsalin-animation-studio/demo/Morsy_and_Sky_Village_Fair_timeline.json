@@ -1,0 +1,339 @@
+{
+ "title": "Morsy and Sky at the Village Fair",
+ "total": 30.0,
+ "fps": 30,
+ "size": [
+  720,
+  1280
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "beat": "hook",
+   "start": 0.0,
+   "duration": 4.73,
+   "environment": {
+    "name": "Sunny Village",
+    "type": "village",
+    "time": "morning",
+    "weather": null
+   },
+   "characters": [
+    "Sky",
+    "Morsy"
+   ],
+   "dialogue": {
+    "speaker": "Narrator",
+    "text": "In a colorful village, Morsy and Sky walked together every morning."
+   },
+   "emotions": {
+    "Sky": "happy",
+    "Morsy": "happy"
+   },
+   "body": "Sky walk side by side",
+   "camera": "establish",
+   "lighting": {
+    "subject": "hero",
+    "height": 0.95,
+    "key": 0.0,
+    "fill": 6.0,
+    "rim": 40.0
+   },
+   "sfx": [
+    "step"
+   ],
+   "music": "uplifting",
+   "transition_in": "cut",
+   "effects": [
+    "leaves",
+    "sparkle"
+   ]
+  },
+  {
+   "scene": 2,
+   "beat": "rising",
+   "start": 4.73,
+   "duration": 2.87,
+   "environment": {
+    "name": "Sunny Village",
+    "type": "village",
+    "time": "morning",
+    "weather": null
+   },
+   "characters": [
+    "Sky",
+    "Morsy"
+   ],
+   "dialogue": {
+    "speaker": "Morsy",
+    "text": "Sky, look! The village fair is today!"
+   },
+   "emotions": {
+    "Sky": "happy",
+    "Morsy": "neutral"
+   },
+   "body": "Sky talks with hand gestures",
+   "camera": "medium",
+   "lighting": {
+    "subject": "friend",
+    "height": 0.95,
+    "key": 25.0,
+    "fill": 14.0,
+    "rim": 70.0
+   },
+   "sfx": [],
+   "music": "happy",
+   "transition_in": "cut",
+   "effects": [
+    "leaves"
+   ]
+  },
+  {
+   "scene": 3,
+   "beat": "rising",
+   "start": 7.6,
+   "duration": 3.98,
+   "environment": {
+    "name": "Sunny Village",
+    "type": "village",
+    "time": "morning",
+    "weather": null
+   },
+   "characters": [
+    "Sky",
+    "Morsy"
+   ],
+   "dialogue": {
+    "speaker": "Sky",
+    "text": "Oh no! I am so sorry, I forgot my money at home."
+   },
+   "emotions": {
+    "Sky": "worried",
+    "Morsy": "neutral"
+   },
+   "body": "Sky talks with hand gestures",
+   "camera": "closeup",
+   "lighting": {
+    "subject": "hero",
+    "height": 0.95,
+    "key": 25.0,
+    "fill": 14.0,
+    "rim": 70.0
+   },
+   "sfx": [],
+   "music": "happy",
+   "transition_in": "cut",
+   "effects": [
+    "leaves"
+   ]
+  },
+  {
+   "scene": 4,
+   "beat": "climax",
+   "start": 11.58,
+   "duration": 3.34,
+   "environment": {
+    "name": "Sunny Village",
+    "type": "village",
+    "time": "morning",
+    "weather": null
+   },
+   "characters": [
+    "Sky",
+    "Morsy"
+   ],
+   "dialogue": {
+    "speaker": "Morsy",
+    "text": "Do not be sad. I will share mine with you."
+   },
+   "emotions": {
+    "Sky": "sad",
+    "Morsy": "sad"
+   },
+   "body": "Sky talks with hand gestures",
+   "camera": "dolly_in",
+   "lighting": {
+    "subject": "friend",
+    "height": 0.95,
+    "key": 25.0,
+    "fill": 14.0,
+    "rim": 70.0
+   },
+   "sfx": [],
+   "music": "emotional",
+   "transition_in": "cut",
+   "effects": [
+    "leaves"
+   ]
+  },
+  {
+   "scene": 5,
+   "beat": "resolution",
+   "start": 14.92,
+   "duration": 2.66,
+   "environment": {
+    "name": "Sunny Village",
+    "type": "village",
+    "time": "morning",
+    "weather": null
+   },
+   "characters": [
+    "Sky",
+    "Morsy"
+   ],
+   "dialogue": {
+    "speaker": "Narrator",
+    "text": "Sky jumped with joy."
+   },
+   "emotions": {
+    "Sky": "happy",
+    "Morsy": "happy"
+   },
+   "body": "Sky jumps with joy",
+   "camera": "low_hero",
+   "lighting": {
+    "subject": "hero",
+    "height": 0.95,
+    "key": 25.0,
+    "fill": 14.0,
+    "rim": 70.0
+   },
+   "sfx": [
+    "jump",
+    "land"
+   ],
+   "music": "tense",
+   "transition_in": "zoom",
+   "effects": [
+    "dust",
+    "slowmo",
+    "shake"
+   ]
+  },
+  {
+   "scene": 6,
+   "beat": "resolution",
+   "start": 17.58,
+   "duration": 2.8,
+   "environment": {
+    "name": "Sunny Village",
+    "type": "village",
+    "time": "morning",
+    "weather": null
+   },
+   "characters": [
+    "Sky",
+    "Morsy"
+   ],
+   "dialogue": {
+    "speaker": "Sky",
+    "text": "You are the best friend ever, Morsy!"
+   },
+   "emotions": {
+    "Sky": "happy",
+    "Morsy": "neutral"
+   },
+   "body": "Sky talks with hand gestures",
+   "camera": "medium",
+   "lighting": {
+    "subject": "hero",
+    "height": 0.95,
+    "key": 25.0,
+    "fill": 14.0,
+    "rim": 70.0
+   },
+   "sfx": [],
+   "music": "happy",
+   "transition_in": "cut",
+   "effects": [
+    "leaves"
+   ]
+  },
+  {
+   "scene": 7,
+   "beat": "resolution",
+   "start": 20.37,
+   "duration": 3.97,
+   "environment": {
+    "name": "Sunny Village",
+    "type": "village",
+    "time": "morning",
+    "weather": null
+   },
+   "characters": [
+    "Sky",
+    "Morsy"
+   ],
+   "dialogue": {
+    "speaker": "Narrator",
+    "text": "Together they ran to the fair, laughing and smiling."
+   },
+   "emotions": {
+    "Sky": "happy",
+    "Morsy": "happy"
+   },
+   "body": "Sky walk side by side",
+   "camera": "crane_out",
+   "lighting": {
+    "subject": "hero",
+    "height": 0.95,
+    "key": 0.0,
+    "fill": 6.0,
+    "rim": 40.0
+   },
+   "sfx": [
+    "step"
+   ],
+   "music": "uplifting",
+   "transition_in": "fade",
+   "effects": [
+    "leaves",
+    "sparkle"
+   ]
+  },
+  {
+   "scene": 8,
+   "beat": "resolution",
+   "start": 24.34,
+   "duration": 5.66,
+   "environment": {
+    "name": "Sunny Village",
+    "type": "village",
+    "time": "morning",
+    "weather": null
+   },
+   "characters": [
+    "Sky",
+    "Morsy"
+   ],
+   "dialogue": {
+    "speaker": "Narrator",
+    "text": "Sharing makes every day brighter."
+   },
+   "emotions": {
+    "Sky": "happy",
+    "Morsy": "happy"
+   },
+   "body": "Sky celebrates",
+   "camera": "orbit",
+   "lighting": {
+    "subject": "hero",
+    "height": 0.95,
+    "key": 0.0,
+    "fill": 6.0,
+    "rim": 40.0
+   },
+   "sfx": [
+    "jump",
+    "land",
+    "sparkle"
+   ],
+   "music": "uplifting",
+   "transition_in": "flash",
+   "effects": [
+    "sparkle",
+    "leaves"
+   ]
+  }
+ ]
+}

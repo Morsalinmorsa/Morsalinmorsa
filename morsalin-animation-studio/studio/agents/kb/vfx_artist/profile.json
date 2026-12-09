@@ -1,0 +1,66 @@
+{
+ "title": "VFX Artist",
+ "skills": [
+  "particle planning",
+  "time effects (slow-mo, freeze)",
+  "camera shake and zoom punch",
+  "bloom",
+  "film grain",
+  "light leaks",
+  "speed lines"
+ ],
+ "tools": [
+  "python",
+  "opencv",
+  "numpy",
+  "blender"
+ ],
+ "workflows": {
+  "vfx": [
+   "time effects",
+   "particles per scene",
+   "post effects",
+   "finishing settings",
+   "self-check"
+  ]
+ },
+ "tests": [
+  {
+   "name": "bloom_clip"
+  }
+ ],
+ "params": {
+  "bloom": 0.12,
+  "grain": 3.2,
+  "light_leak": 0.06,
+  "vignette": 0.32,
+  "particle_density": 1.0
+ },
+ "rules": [
+  {
+   "id": "clip",
+   "metric": "clip_white",
+   "op": ">",
+   "value": 2.0,
+   "param": "bloom",
+   "step": -0.04,
+   "min": 0.0,
+   "max": 0.3,
+   "default": 0.12,
+   "note": "Highlights clipped ({value}% white): bloom lowered to {new}."
+  },
+  {
+   "id": "flicker",
+   "metric": "flicker",
+   "op": ">",
+   "value": 3.0,
+   "param": "grain",
+   "step": -0.8,
+   "min": 0.0,
+   "max": 6.0,
+   "default": 3.2,
+   "note": "Visible flicker ({value}): grain lowered to {new}."
+  }
+ ],
+ "technique": "soft_finishing"
+}

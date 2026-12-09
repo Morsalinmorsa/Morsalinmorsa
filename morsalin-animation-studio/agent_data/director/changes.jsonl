@@ -1,0 +1,2 @@
+{"time": "2026-12-05 11:49:30", "param": "max_agent_retries", "value": 2, "reason": "failed_stages=8 > 0"}
+{"time": "2026-12-05 12:29:00", "param": "max_agent_retries", "value": 3, "reason": "failed_stages=1 > 0"}

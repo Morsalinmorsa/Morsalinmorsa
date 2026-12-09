@@ -1,0 +1,7 @@
+{"time": "2026-12-05 11:20:38", "param": "max_words_per_scene", "value": 16, "reason": "words_per_second=8.03 > 2.9"}
+{"time": "2026-12-05 11:25:51", "param": "max_words_per_scene", "value": 14, "reason": "words_per_second=3.0 > 2.9"}
+{"time": "2026-12-05 11:32:09", "param": "max_words_per_scene", "value": "reset to default", "reason": "old rule was wrong: splitting lines does not reduce words"}
+{"time": "2026-12-05 12:01:07", "param": "fit_slack", "value": 1.05, "reason": "idea_words_per_second=5.0 > 2.9"}
+{"time": "2026-12-05 12:01:07", "param": "fit_slack", "value": 1.0, "reason": "idea_words_per_second=5.0 > 2.9"}
+{"time": "2026-12-05 12:29:00", "param": "fit_slack", "value": 0.95, "reason": "idea_words_per_second=5.0 > 2.9"}
+{"time": "2026-12-05 12:30:50", "param": "fit_slack", "value": "reset to default", "reason": "learned from a Bangla word count that split words at vowel signs (fixed)"}

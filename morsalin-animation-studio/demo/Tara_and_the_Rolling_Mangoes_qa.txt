@@ -1,0 +1,21 @@
+All checks passed.
+PASS  Scene 1 frames: 116/116 frames
+PASS  Scene 2 frames: 107/107 frames
+PASS  Scene 3 frames: 123/123 frames
+PASS  Scene 4 frames: 109/109 frames
+PASS  Scene 5 frames: 117/117 frames
+PASS  Scene 6 frames: 172/172 frames
+PASS  Scene 7 frames: 101/101 frames
+PASS  Scene 8 frames: 184/184 frames
+PASS  Audio mix not clipping: peak 0.93
+PASS  Subtitles inside safe area: widest row 838px of 1080px
+PASS  Video codec H.264: h264
+PASS  Pixel format yuv420p: yuv420p
+PASS  Resolution 1080x1920: 1080x1920
+PASS  30 fps: 30.0
+PASS  Duration: 31.95s (planned 31.95s)
+PASS  Audio AAC 48 kHz: aac 48000
+PASS  Loudness about -14 LUFS: -14.2 LUFS
+PASS  YouTube Shorts length (max 180s): 31.9s
+PASS  TikTok length (max 600s): 31.9s
+PASS  Facebook Reels length (max 90s): 31.9s

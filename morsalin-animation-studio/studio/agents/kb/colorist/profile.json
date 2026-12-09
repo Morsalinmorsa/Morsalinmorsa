@@ -1,0 +1,61 @@
+{
+ "title": "Colorist",
+ "skills": [
+  "exposure and contrast balancing",
+  "saturation targeting",
+  "shot matching in Lab",
+  "warmth per mood",
+  "clipping protection"
+ ],
+ "tools": [
+  "opencv",
+  "numpy"
+ ],
+ "workflows": {
+  "grade": [
+   "measure scenes",
+   "pick reference",
+   "compute grade",
+   "apply to samples",
+   "measure again"
+  ]
+ },
+ "tests": [
+  {
+   "name": "dark_and_dull"
+  }
+ ],
+ "params": {
+  "target_saturation": 120,
+  "match_strength": 0.6,
+  "contrast": 1.05,
+  "max_gain": 1.35
+ },
+ "rules": [
+  {
+   "id": "match",
+   "metric": "scene_delta_e",
+   "op": ">",
+   "value": 8.0,
+   "param": "match_strength",
+   "step": 0.1,
+   "min": 0.3,
+   "max": 1.0,
+   "default": 0.6,
+   "note": "Scenes did not match (Delta E {value}): shot matching strength raised to {new}."
+  },
+  {
+   "id": "dull",
+   "metric": "saturation_out",
+   "op": "<",
+   "value": 95,
+   "param": "target_saturation",
+   "step": 10,
+   "min": 90,
+   "max": 160,
+   "default": 120,
+   "note": "Graded frames were dull (saturation {value}): target saturation raised to {new}."
+  }
+ ],
+ "technique": "lab_match"
+}

@@ -1,0 +1,1 @@
+- 8 stage(s) failed in the last run: allow up to 2 redo attempts per agent (was 1). <!-- rule:retries -->

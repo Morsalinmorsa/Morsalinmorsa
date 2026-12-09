@@ -1,0 +1,4 @@
+{"time": "2026-12-05 11:26:43", "param": "match_strength", "value": 0.7, "reason": "scene_delta_e=11.7 > 8.0"}
+{"time": "2026-12-05 11:54:12", "param": "match_strength", "value": 0.8, "reason": "scene_delta_e=13.19 > 8.0"}
+{"time": "2026-12-05 11:56:39", "param": "match_strength", "value": 0.9, "reason": "scene_delta_e=11.01 > 8.0"}
+{"time": "2026-12-05 12:29:00", "param": "match_strength", "value": 1.0, "reason": "scene_delta_e=11.88 > 8.0"}
